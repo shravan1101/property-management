@@ -3,6 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import mongoose from 'mongoose';
+import request from 'supertest';
 import { createApp } from '../app.js';
 import { connectDatabase, disconnectDatabase } from '../config/db.js';
 import { loadConfig } from '../config/env.js';
@@ -34,3 +35,19 @@ async function emptyDatabase() {
   await mongoose.connection.dropDatabase();
   await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
 }
+
+// Signs in and returns an agent that keeps the cookies and sends the CSRF token.
+export async function signIn(app, login, password) {
+  const agent = request.agent(app);
+  const res = await agent.post('/api/auth/login').send({ login, password });
+  if (res.status !== 200) throw new Error(`Sign-in failed: ${res.status} ${res.body.message}`);
+  const csrf = cookieValue(res, 'csrf');
+  for (const method of ['post', 'put', 'delete']) {
+    const send = agent[method].bind(agent);
+    agent[method] = (url) => send(url).set('X-CSRF-Token', csrf);
+  }
+  return agent;
+}
+
+export const cookieValue = (res, name) =>
+  res.headers['set-cookie']?.find((c) => c.startsWith(`${name}=`))?.split(';')[0].slice(name.length + 1);

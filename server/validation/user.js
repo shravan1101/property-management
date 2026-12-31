@@ -8,9 +8,19 @@ export const password = z
   .refine((value) => Buffer.byteLength(value) <= MAX_PASSWORD_BYTES, 'That password is too long. Use a shorter one.');
 
 export const newUser = z.object({
-  username: required(40, 'Enter a username.'),
+  username: required(40, 'Enter a username.').refine((value) => !value.includes('@'), 'Usernames can’t contain @.'),
   email: z.string({ error: 'Enter a valid email.' }).trim().max(254).pipe(z.email('Enter a valid email.')),
   role: z.enum(ROLES, 'Choose a role.'),
   password,
   isActive: z.boolean().default(true),
+});
+
+export const credentials = z.object({
+  login: required(254, 'Enter your username or email.'),
+  password: z.string({ error: 'Enter your password.' }).min(1, 'Enter your password.').max(200),
+});
+
+export const passwordChange = z.object({
+  currentPassword: z.string({ error: 'Enter your current password.' }).min(1, 'Enter your current password.').max(200),
+  newPassword: password,
 });

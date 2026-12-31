@@ -118,7 +118,7 @@ Rules
 ### Phase 4: Backend
 - [x] Express, environment config, MongoDB connection, error handling
 - [x] Models, indexes, validation, first-admin script
-- [ ] Auth: bcrypt, JWT in an httpOnly SameSite cookie, login rate limit, CSRF protection
+- [x] Auth: bcrypt, JWT in an httpOnly SameSite cookie, login rate limit, CSRF protection
 - [ ] Role checks on every admin route
 - [ ] Property, owner, user and dashboard APIs
 - [ ] Uploads: generated filenames, file-content checks, size limits, cleanup after failures
@@ -127,7 +127,7 @@ Rules
 
 ### Phase 5: Connect and run on the LAN
 - [ ] Replace the mock API with the real one
-- [ ] Express serves the built frontend and API on `0.0.0.0:5000`
+- [ ] Express serves the built frontend and API on `0.0.0.0:5000` (the security policy must also allow the theme script in `index.html`)
 - [ ] Confirm MongoDB listens only on `127.0.0.1`
 - [ ] Firewall script: port 5000, private networks only
 - [ ] Database and media backup and restore scripts (needs MongoDB Database Tools)
