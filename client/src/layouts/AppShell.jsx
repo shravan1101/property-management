@@ -2,6 +2,7 @@ import { Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router';
 import Brand from '../components/Brand.jsx';
+import { isOutside } from '../components/isOutside.js';
 import NavLinks from '../components/NavLinks.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
@@ -66,7 +67,7 @@ export default function AppShell({ children }) {
         </div>
       </div>
       {/* Phone menu. Clicking outside the panel closes it. */}
-      <dialog ref={menu} className="drawer" aria-label="Menu" onClick={(event) => event.target === menu.current && closeMenu()}>
+      <dialog ref={menu} className="drawer" aria-label="Menu" onClick={(event) => isOutside(event) && closeMenu()}>
         <div className="dialog-head">
           <Brand onClick={closeMenu} />
           <button type="button" className="icon-btn" aria-label="Close menu" onClick={closeMenu}>

@@ -464,3 +464,18 @@ dialog::backdrop { background: rgb(12 24 25 / 0.6); }
   .btn.is-loading::before { animation-duration: 3s; }
 }
 }
+
+/* Additions for the app: things the static design didn't need. */
+@layer components {
+  .dialog-body { display: grid; gap: 20px; }
+  .sheet .dialog-body { gap: 16px; }
+  .grow { flex: 1; }
+  .skeleton-body { gap: 10px; height: 128px; align-content: start; }
+  .result-count { font-weight: 600; }
+  .row-link { cursor: pointer; }
+  .pages .gap { display: grid; place-items: center; min-width: 36px; height: 36px; color: var(--muted); }
+  .stack[aria-busy="true"] { opacity: 0.6; transition: opacity 0.2s 0.2s; }
+  @media (max-width: 679px) {
+    .stack { grid-template-columns: minmax(0, 1fr); }
+  }
+}

@@ -298,6 +298,8 @@ function match(pattern, path) {
 
 export async function mockRequest(method, path, { query = {}, body = {} } = {}, delay = 250) {
   await new Promise((resolve) => setTimeout(resolve, delay));
+  // To see the error states: sessionStorage.setItem('mock-offline', '1') in the browser console.
+  if (storage?.getItem('mock-offline')) throw new TypeError('Failed to fetch');
   for (const [m, pattern, handler] of routes) {
     const params = m === method && match(pattern, path);
     // Copy the result so a page can't change the "database" by accident.
