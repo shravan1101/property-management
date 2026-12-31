@@ -30,6 +30,8 @@ export function errorHandler(error, req, res, next) {
     const key = Object.keys(error.keyPattern ?? {})[0];
     [status, message] = [409, 'That value is already used.'];
     if (key) fields = { [key]: `That ${key} is already used.` };
+  } else if (error.status >= 400 && error.status < 500) {
+    [status, message] = [error.status, 'The request could not be read.'];
   } else {
     // Only the error itself: request bodies can hold passwords.
     console.error(error);

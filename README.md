@@ -22,7 +22,7 @@ These accounts exist only in the sample data. Changes are lost when you refresh 
 
 ## Try the backend
 
-Only login is built so far. Start it with `npm run dev -w server`, then in a second PowerShell window:
+The backend has login, properties, owners, users, the dashboard and photo/video uploads. Start it with `npm run dev -w server`, then in a second PowerShell window:
 
 ```powershell
 $c = Get-Credential   # the admin you created

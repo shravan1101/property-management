@@ -119,11 +119,11 @@ Rules
 - [x] Express, environment config, MongoDB connection, error handling
 - [x] Models, indexes, validation, first-admin script
 - [x] Auth: bcrypt, JWT in an httpOnly SameSite cookie, login rate limit, CSRF protection
-- [ ] Role checks on every admin route
-- [ ] Property, owner, user and dashboard APIs
-- [ ] Uploads: generated filenames, file-content checks, size limits, cleanup after failures
-- [ ] Protected media with Range streaming
-- [ ] API tests
+- [x] Role checks on every admin route
+- [x] Property, owner, user and dashboard APIs
+- [x] Uploads: generated filenames, file-content checks, size limits, cleanup after failures
+- [x] Protected media with Range streaming
+- [x] API tests
 
 ### Phase 5: Connect and run on the LAN
 - [ ] Replace the mock API with the real one
