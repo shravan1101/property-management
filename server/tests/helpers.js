@@ -6,6 +6,7 @@ import mongoose from 'mongoose';
 import request from 'supertest';
 import { createApp } from '../app.js';
 import { connectDatabase, disconnectDatabase } from '../config/db.js';
+import { prepareUploads } from '../lib/media.js';
 import { loadConfig } from '../config/env.js';
 import { createUser } from '../lib/users.js';
 
@@ -20,6 +21,7 @@ export async function startTestApp() {
   });
   await connectDatabase(config.mongoUri);
   await emptyDatabase();
+  await prepareUploads(config);
   return {
     app: createApp(config),
     config,

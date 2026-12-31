@@ -1,4 +1,5 @@
 import { oneAtATime } from '../lib/lock.js';
+import { removePropertyFolder } from '../lib/media.js';
 import { dashboard, filterOptions, findProperty, listProperties } from '../lib/properties.js';
 import { HttpError, CHECK_FIELDS } from '../middleware/errors.js';
 import { nextPropertyId } from '../models/Counter.js';
@@ -37,10 +38,12 @@ export async function updateProperty(req, res) {
   res.json(property.toPublic());
 }
 
-export async function deleteProperty(req, res) {
+// Deletes the property's photos and videos too.
+export const deleteProperty = (config) => async (req, res) => {
   await oneAtATime(async () => {
     const property = await findProperty(req.params.propertyId);
     await property.deleteOne();
+    await removePropertyFolder(config, property.propertyId);
   });
   res.status(204).end();
-}
+};
