@@ -1,6 +1,5 @@
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { mediaUrl } from '../api/media.js';
 
 // Full-screen photos. `index` is null when closed.
 export default function MediaViewer({ photos, index, onChange }) {
@@ -37,7 +36,7 @@ export default function MediaViewer({ photos, index, onChange }) {
             <button type="button" className="icon-btn" aria-label="Close" onClick={() => onChange(null)}><X className="icon" /></button>
           </div>
           <button type="button" className="icon-btn step" aria-label="Previous photo" onClick={() => step(-1)}><ChevronLeft className="icon" /></button>
-          <img src={mediaUrl(photos[index])} alt={`Photo ${index + 1}`} />
+          <img src={photos[index].url} alt={`Photo ${index + 1}`} />
           <button type="button" className="icon-btn step" aria-label="Next photo" onClick={() => step(1)}><ChevronRight className="icon" /></button>
         </>
       )}

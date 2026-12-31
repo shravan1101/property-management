@@ -28,7 +28,7 @@ const binary = (res, done) => {
 };
 
 before(async () => {
-  webm = await readFile(new URL('../../client/src/assets/garden-tour.webm', import.meta.url));
+  webm = await readFile(new URL('./fixtures/video.webm', import.meta.url));
   server = await startTestApp();
   ({ admin, user } = await signInBoth(server.app));
   const ownerId = (await admin.post('/api/owners').send({ ownerName: 'O', phone: '1' })).body.id;

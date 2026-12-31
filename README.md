@@ -10,25 +10,17 @@ Local network property records app. See `plan.md` for the build plan and `CLAUDE
 4. Run `npm run create-admin` and choose your username and password.
 
 
-## Try the frontend
+## Run it
 
-The website still runs on sample data; it is not connected to the backend yet.
+1. Run `npm run dev` and keep the window open. It starts the backend (port 5000) and the website (port 5173).
+2. Open `http://localhost:5173` on this PC.
+3. Log in with the account you made with `npm run create-admin`. Add other people on the Manage Users page.
 
-1. Run `npm run dev -w client`.
-2. Open `http://localhost:5173`.
-3. Log in with `morgan` / `demo-pass-admin` (admin) or `casey` / `demo-pass-user` (regular user).
+If it says port 5173 or 5000 is already in use, it is already running in another window.
 
-These accounts exist only in the sample data. Changes are lost when you refresh the page.
+Details are saved in MongoDB on this PC (database `property_management`). Photos and videos are saved in `server/uploads/properties/`.
 
-## Try the backend
+## Checks
 
-The backend has login, properties, owners, users, the dashboard and photo/video uploads. Start it with `npm run dev -w server`, then in a second PowerShell window:
-
-```powershell
-$c = Get-Credential   # the admin you created
-$body = @{ login = $c.UserName; password = $c.GetNetworkCredential().Password } | ConvertTo-Json
-(Invoke-RestMethod -Method Post http://127.0.0.1:5000/api/auth/login -ContentType 'application/json' -Body $body -SessionVariable s).user
-Invoke-RestMethod http://127.0.0.1:5000/api/auth/me -WebSession $s
-```
-
-Run the API tests with `npm test`. They use their own database, not your records.
+- `npm test` runs the API tests. They use their own database, not your records.
+- `npm run try-backend` adds one property from the terminal and shows where it was saved.

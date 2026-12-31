@@ -62,7 +62,16 @@ schema.methods.toPublic = function toPublic() {
     address,
     description,
     specifications,
-    media: this.media.map(({ id, kind, originalName, mimeType, size, uploadedAt }) => ({ id, kind, originalName, mimeType, size, uploadedAt })),
+    media: this.media.map(({ id, kind, originalName, mimeType, size, uploadedAt }) => ({
+      id,
+      kind,
+      // The time makes a replaced file load again instead of coming from the cache.
+      url: `/api/properties/${propertyId}/media/${id}?v=${uploadedAt.getTime()}`,
+      originalName,
+      mimeType,
+      size,
+      uploadedAt,
+    })),
     coverMediaId: this.coverMediaId?.toString() ?? null,
     createdAt,
     updatedAt,

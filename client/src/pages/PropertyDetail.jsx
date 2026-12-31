@@ -2,7 +2,7 @@ import { ChevronLeft, Image, Mail, Pencil, Phone, RefreshCw, Trash2, TriangleAle
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { api } from '../api/index.js';
-import { coverOf, mediaUrl } from '../api/media.js';
+import { coverOf } from '../api/media.js';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import MediaViewer from '../components/MediaViewer.jsx';
 import Message from '../components/Message.jsx';
@@ -38,7 +38,7 @@ function Gallery({ photos, cover }) {
     <>
       <div className="gallery">
         <button type="button" className="hero" aria-label={open(0)} onClick={() => setViewing(0)}>
-          <img className="photo" src={mediaUrl(ordered[0])} alt="" />
+          <img className="photo" src={ordered[0].url} alt="" />
         </button>
         {ordered.length > 1 && (
           <div className="thumbs">
@@ -49,7 +49,7 @@ function Gallery({ photos, cover }) {
               </button>
             ) : (
               <button type="button" key={photo.id} className={i === 4 && more > 0 ? 'wide-thumb' : ''} aria-label={open(i)} onClick={() => setViewing(i)}>
-                <img className="photo" src={mediaUrl(photo)} alt="" />
+                <img className="photo" src={photo.url} alt="" />
               </button>
             )))}
           </div>
@@ -76,7 +76,7 @@ function Videos({ videos }) {
           </Message>
         </div>
       ) : (
-        <video key={`${video.id}-${attempt}`} className="player" src={mediaUrl(video)} controls preload="metadata" onError={() => setFailed(true)} aria-label={video.originalName} />
+        <video key={`${video.id}-${attempt}`} className="player" src={video.url} controls preload="metadata" onError={() => setFailed(true)} aria-label={video.originalName} />
       )}
       {videos.length > 1 && (
         <p className="video-list">

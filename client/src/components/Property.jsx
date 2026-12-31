@@ -1,6 +1,6 @@
 // The pieces that show one property: number plate, status, photo and card.
 import { Link } from 'react-router';
-import { coverOf, mediaUrl } from '../api/media.js';
+import { coverOf } from '../api/media.js';
 import none from '../assets/none.svg';
 
 export const StatusBadge = ({ status }) => (
@@ -13,7 +13,7 @@ export const IdPlate = ({ id, large }) => (
 
 export function Photo({ property }) {
   const cover = coverOf(property);
-  return <img className={`photo${cover ? '' : ' is-none'}`} src={cover ? mediaUrl(cover) : none} alt={cover ? '' : 'No photo'} loading="lazy" />;
+  return <img className={`photo${cover ? '' : ' is-none'}`} src={cover ? cover.url : none} alt={cover ? '' : 'No photo'} loading="lazy" />;
 }
 
 export const placeOf = ({ location }) => [location.area, location.city].filter(Boolean).join(', ');

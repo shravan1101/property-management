@@ -18,7 +18,7 @@ A MERN app that runs on one Windows PC and is used by other devices on the same 
 property-management/
 ├── client/                  React + Vite + Tailwind
 │   └── src/
-│       ├── api/             one API layer: mock first, real later
+│       ├── api/             the only code that calls the API
 │       ├── components/      shared UI
 │       ├── context/         auth, theme, toasts
 │       ├── layouts/         app shell, login layout
@@ -126,7 +126,7 @@ Rules
 - [x] API tests
 
 ### Phase 5: Connect and run on the LAN
-- [ ] Replace the mock API with the real one
+- [x] Replace the mock API with the real one
 - [ ] Express serves the built frontend and API on `0.0.0.0:5000` (the security policy must also allow the theme script in `index.html`)
 - [ ] Confirm MongoDB listens only on `127.0.0.1`
 - [ ] Firewall script: port 5000, private networks only

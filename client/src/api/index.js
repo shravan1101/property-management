@@ -1,29 +1,70 @@
-// The only way pages reach data. To use the real server, replace mockRequest
-// with a fetch to `/api${path}` that throws ApiError; the pages don't change.
-import { mockRequest } from './mock.js';
+// The only way pages reach the server.
+import { ApiError } from './errors.js';
 
 export { ApiError } from './errors.js';
-export { STATUSES, TYPES } from './seed.js';
+export { STATUSES, TYPES } from './constants.js';
 
 let onSignedOut = () => {};
 export function setSignedOutHandler(handler) {
   onSignedOut = handler;
 }
 
-async function request(method, path, options) {
+// The server sets this cookie at login and expects it back with every change.
+const csrfToken = () => document.cookie.match(/(?:^|; )csrf=([^;]*)/)?.[1] ?? '';
+
+// Answers that aren't JSON don't come from our server (it is off, for example).
+// They become errors without a status, which the pages show as "can't reach".
+function readAnswer(status, text, path) {
+  if (status === 204) return null;
+  let data;
   try {
-    return await mockRequest(method, path, options);
-  } catch (error) {
-    if (error.status === 401 && !path.startsWith('/auth/')) onSignedOut();
-    throw error;
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('The server did not answer.');
   }
+  if (status >= 200 && status < 300) return data;
+  if (status === 401 && !path.startsWith('/auth/')) onSignedOut();
+  throw new ApiError(status, data.message, data.fields);
+}
+
+async function request(method, path, { query = {}, body } = {}) {
+  const search = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== undefined && value !== null && value !== ''));
+  const headers = {};
+  if (method !== 'GET') headers['X-CSRF-Token'] = csrfToken();
+  if (body) headers['Content-Type'] = 'application/json';
+  const res = await fetch(`/api${path}${search.size ? `?${search}` : ''}`, { method, headers, body: body && JSON.stringify(body) });
+  return readAnswer(res.status, await res.text(), path);
+}
+
+// fetch can't report upload progress, so files go with XMLHttpRequest.
+function sendFile(method, path, field, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(method, `/api${path}`);
+    xhr.setRequestHeader('X-CSRF-Token', csrfToken());
+    xhr.upload.onprogress = (event) => event.lengthComputable && onProgress?.(event.loaded / event.total);
+    xhr.onerror = () => reject(new Error('The upload was interrupted.'));
+    xhr.onload = () => {
+      try {
+        resolve(readAnswer(xhr.status, xhr.responseText, path));
+      } catch (error) {
+        reject(error);
+      }
+    };
+    const form = new FormData();
+    form.append(field, file);
+    xhr.send(form);
+  });
 }
 
 const id = encodeURIComponent;
 
 export const api = {
   login: (login, password) => request('POST', '/auth/login', { body: { login, password } }),
-  logout: () => request('POST', '/auth/logout'),
+  // An expired session is already logged out.
+  logout: () => request('POST', '/auth/logout').catch((error) => {
+    if (error.status !== 401) throw error;
+  }),
   me: () => request('GET', '/auth/me'),
   changePassword: (body) => request('PUT', '/auth/password', { body }),
 
@@ -36,17 +77,12 @@ export const api = {
   updateProperty: (propertyId, body) => request('PUT', `/properties/${id(propertyId)}`, { body }),
   deleteProperty: (propertyId) => request('DELETE', `/properties/${id(propertyId)}`),
 
-  // One file at a time, so each can show its own progress. The mock only
-  // pretends to send it; the real version sends the file with XMLHttpRequest.
-  uploadMedia: async (propertyId, file, { replaces, onProgress } = {}) => {
-    for (const part of [0.25, 0.6, 0.9]) {
-      onProgress?.(part);
-      await new Promise((resolve) => setTimeout(resolve, 120));
-    }
+  // One file at a time, so each can show its own progress.
+  uploadMedia: (propertyId, file, { replaces, onProgress } = {}) => {
     const base = `/properties/${id(propertyId)}/media`;
     return replaces
-      ? request('PUT', `${base}/${id(replaces)}`, { body: { file } })
-      : request('POST', base, { body: { files: [file] } });
+      ? sendFile('PUT', `${base}/${id(replaces)}`, 'file', file, onProgress)
+      : sendFile('POST', base, 'files', file, onProgress);
   },
   deleteMedia: (propertyId, mediaId) => request('DELETE', `/properties/${id(propertyId)}/media/${id(mediaId)}`),
   setCover: (propertyId, mediaId) => request('PUT', `/properties/${id(propertyId)}/cover`, { body: { mediaId } }),

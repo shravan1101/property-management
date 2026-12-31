@@ -10,7 +10,7 @@ import Message from '../components/Message.jsx';
 import OwnerFormDialog from '../components/OwnerFormDialog.jsx';
 import OwnerPicker from '../components/OwnerPicker.jsx';
 import { IdPlate, lossText } from '../components/Property.jsx';
-import { coverItem, existingItem, recordOf } from '../components/uploads.js';
+import { coverItem, existingItem } from '../components/uploads.js';
 import { usePageTitle } from '../components/usePageTitle.js';
 import { useRequest } from '../components/useRequest.js';
 import { useToast } from '../context/ToastContext.jsx';
@@ -174,8 +174,8 @@ function PropertyForm({ property }) {
       let failed = 0;
       for (const item of items.filter((i) => i.pending)) {
         try {
-          const after = await api.uploadMedia(id, recordOf(item), { replaces: item.mediaId, onProgress: (progress) => patch(item.key, { progress, failed: undefined }) });
-          const mediaId = item.mediaId ?? after.media.find((m) => m.url === item.url).id;
+          const after = await api.uploadMedia(id, item.file, { replaces: item.mediaId, onProgress: (progress) => patch(item.key, { progress, failed: undefined }) });
+          const mediaId = item.mediaId ?? after.media.at(-1).id;
           patch(item.key, { mediaId, pending: false, progress: undefined });
           if (item.key === cover?.key) coverId = mediaId;
         } catch (error) {

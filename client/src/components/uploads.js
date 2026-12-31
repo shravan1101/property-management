@@ -1,5 +1,4 @@
 // The list of photos and videos being edited. Nothing is sent until you save.
-import { mediaUrl } from '../api/media.js';
 
 const RULES = {
   image: { types: ['image/jpeg', 'image/png', 'image/webp'], limit: 10, label: 'Images' },
@@ -20,16 +19,13 @@ export function checkFile(file) {
 
 let nextKey = 0;
 
-export const existingItem = (media) => ({ ...media, key: media.id, mediaId: media.id, src: mediaUrl(media), pending: false });
+export const existingItem = (media) => ({ ...media, key: media.id, mediaId: media.id, src: media.url, pending: false });
 
 export function newItem(file, kind) {
   const url = URL.createObjectURL(file);
   nextKey += 1;
-  return { key: `new-${nextKey}`, mediaId: null, pending: true, kind, url, src: url, originalName: file.name, mimeType: file.type, size: file.size };
+  return { key: `new-${nextKey}`, mediaId: null, pending: true, file, kind, url, src: url, originalName: file.name, mimeType: file.type, size: file.size };
 }
-
-// What the API stores about a file.
-export const recordOf = ({ kind, url, originalName, mimeType, size }) => ({ kind, url, originalName, mimeType, size });
 
 // The chosen main image, or the first photo if that one has gone.
 export const coverItem = (items, coverKey) =>
