@@ -18,7 +18,10 @@
     "lint": "eslint .",
     "create-admin": "npm run create-admin -w server",
     "setup-env": "npm run setup-env -w server",
-    "try-backend": "npm run try-backend -w server"
+    "try-backend": "npm run try-backend -w server",
+    "firewall": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/firewall.ps1",
+    "backup": "node --env-file=server/.env scripts/backup.js",
+    "restore": "node --env-file=server/.env scripts/restore.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

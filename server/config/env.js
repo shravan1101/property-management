@@ -37,5 +37,6 @@ export function loadConfig(env = process.env) {
     jwtSecret,
     sessionHours,
     uploadDir: path.resolve(serverDir, env.UPLOAD_DIR || 'uploads'),
+    backupDir: path.resolve(serverDir, env.BACKUP_DIR || '../backups'),
   };
 }

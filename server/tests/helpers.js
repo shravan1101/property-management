@@ -10,7 +10,8 @@ import { prepareUploads } from '../lib/media.js';
 import { loadConfig } from '../config/env.js';
 import { createUser } from '../lib/users.js';
 
-const TEST_DB = 'property_management_test';
+// One per process, so test files can run at the same time.
+const TEST_DB = `property_management_test_${process.pid}`;
 
 export async function startTestApp() {
   const uploadDir = await mkdtemp(path.join(os.tmpdir(), 'property-uploads-'));
@@ -20,23 +21,23 @@ export async function startTestApp() {
     UPLOAD_DIR: uploadDir,
   });
   await connectDatabase(config.mongoUri);
-  await emptyDatabase();
+  await dropDatabase();
+  await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
   await prepareUploads(config);
   return {
     app: createApp(config),
     config,
     async close() {
-      await emptyDatabase();
+      await dropDatabase();
       await disconnectDatabase();
       await rm(uploadDir, { recursive: true, force: true });
     },
   };
 }
 
-async function emptyDatabase() {
-  if (mongoose.connection.name !== TEST_DB) throw new Error('Refusing to empty a database that is not the test one.');
+async function dropDatabase() {
+  if (mongoose.connection.name !== TEST_DB) throw new Error('Refusing to drop a database that is not the test one.');
   await mongoose.connection.dropDatabase();
-  await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
 }
 
 // Signs in and returns an agent that keeps the cookies and sends the CSRF token.

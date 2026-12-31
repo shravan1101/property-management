@@ -127,11 +127,11 @@ Rules
 
 ### Phase 5: Connect and run on the LAN
 - [x] Replace the mock API with the real one
-- [ ] Express serves the built frontend and API on `0.0.0.0:5000` (the security policy must also allow the theme script in `index.html`)
-- [ ] Confirm MongoDB listens only on `127.0.0.1`
-- [ ] Firewall script: port 5000, private networks only
-- [ ] Database and media backup and restore scripts (needs MongoDB Database Tools)
-- [ ] README: setup, finding the PC's IP address, backups, troubleshooting
+- [x] Express serves the built frontend and API on `0.0.0.0:5000` (the security policy must also allow the theme script in `index.html`)
+- [x] Confirm MongoDB listens only on `127.0.0.1`
+- [x] Firewall script: port 5000, private networks only
+- [x] Database and media backup and restore scripts (no extra tools needed)
+- [x] README: setup, finding the PC's IP address, backups, troubleshooting
 
 ### Phase 6: Final checks
 - [ ] Permissions tested through the API, not only by hiding buttons

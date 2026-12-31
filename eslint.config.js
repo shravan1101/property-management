@@ -15,7 +15,7 @@ export default [
     rules: reactHooks.configs.recommended.rules,
   },
   {
-    files: ['server/**/*.js', '*.config.js', 'client/vite.config.js'],
+    files: ['server/**/*.js', 'scripts/**/*.js', '*.config.js', 'client/vite.config.js'],
     languageOptions: { globals: globals.node },
   },
 ];

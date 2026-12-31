@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "node --watch --env-file=.env server.js",
     "start": "node --env-file=.env server.js",
-    "test": "node --test --test-concurrency=1",
+    "test": "node --test --test-concurrency=4",
     "create-admin": "node --env-file=.env scripts/create-admin.js",
     "setup-env": "node scripts/setup-env.js",
     "try-backend": "node scripts/try-backend.js"
