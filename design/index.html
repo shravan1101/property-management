@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-role="admin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All designs | Property Manager</title>
+<link rel="stylesheet" href="styles.css">
+<script src="preview.js"></script>
+</head>
+<body>
+<main class="doc"><div><h1>Property Manager designs</h1><p class="muted">Open a page, or go straight to one of its states. Resize the window to see the tablet and mobile layouts.</p></div><div class="preview-tools"><div class="field "><label for="f154">Theme</label><span class="with-icon trail"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg><select id="f154" class="input"  name="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="device">Match device</option></select></span></div><div class="field "><label for="f155">View as</label><span class="with-icon trail"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg><select id="f155" class="input"  name="preview-role"><option value="admin">Admin</option><option value="user">Regular user</option></select></span></div></div><ul class="doc-table"><li><a href="login.html">Login</a><ul><li><a href="login.html?state=busy">Logging in</a></li><li><a href="login.html?state=wrong">Wrong details</a></li><li><a href="login.html?state=many">Too many attempts</a></li><li><a href="login.html?state=offline">Main PC unreachable</a></li></ul></li>
+<li><a href="dashboard.html">Dashboard</a><ul><li><a href="dashboard.html?state=loading">Loading</a></li><li><a href="dashboard.html?state=empty">Empty</a></li><li><a href="dashboard.html?state=error">Error</a></li></ul></li>
+<li><a href="properties.html">All Properties</a><ul><li><a href="properties.html?state=table">Table</a></li><li><a href="properties.html?state=loading">Loading</a></li><li><a href="properties.html?state=nomatch">No matches</a></li><li><a href="properties.html?state=empty">Empty</a></li><li><a href="properties.html?state=error">Error</a></li><li><a href="properties.html?open=delete-property">Delete dialog</a></li><li><a href="properties.html?open=filter-sheet">Mobile filters</a></li><li><a href="properties.html?open=menu">Mobile menu</a></li></ul></li>
+<li><a href="property.html">Property Detail</a><ul><li><a href="property.html?state=nomedia">No photos or videos</a></li><li><a href="property.html?state=videoerror">Video can't play</a></li><li><a href="property.html?state=loading">Loading</a></li><li><a href="property.html?state=notfound">Not found</a></li><li><a href="property.html?open=viewer">Photo viewer</a></li><li><a href="property.html?open=delete-property">Delete dialog</a></li></ul></li>
+<li><a href="property-new.html">Add Property</a><ul><li><a href="property-new.html?state=errors">Field errors</a></li><li><a href="property-new.html?state=saving">Saving</a></li><li><a href="property-new.html?state=partial">A file failed</a></li><li><a href="property-new.html?state=land">Land</a></li><li><a href="property-new.html?open=owner-form">New owner form</a></li><li><a href="property-new.html?open=unsaved">Unsaved changes</a></li></ul></li>
+<li><a href="property-edit.html">Edit Property</a><ul><li><a href="property-edit.html?state=loading">Loading</a></li><li><a href="property-edit.html?state=notfound">Not found</a></li><li><a href="property-edit.html?open=delete-property">Delete dialog</a></li></ul></li>
+<li><a href="owners.html">Property Owners</a><ul><li><a href="owners.html?state=loading">Loading</a></li><li><a href="owners.html?state=empty">Empty</a></li><li><a href="owners.html?state=nomatch">No matches</a></li><li><a href="owners.html?state=error">Error</a></li><li><a href="owners.html?open=owner-form">Owner form</a></li><li><a href="owners.html?open=delete-owner">Delete dialog</a></li></ul></li>
+<li><a href="owner.html">Owner Detail</a><ul><li><a href="owner.html?state=none">No properties</a></li><li><a href="owner.html?state=blocked">Can't delete</a></li><li><a href="owner.html?state=loading">Loading</a></li><li><a href="owner.html?state=notfound">Not found</a></li></ul></li>
+<li><a href="users.html">Manage Users</a><ul><li><a href="users.html?state=loading">Loading</a></li><li><a href="users.html?state=error">Error</a></li><li><a href="users.html?state=lastadmin">Last admin</a></li><li><a href="users.html?open=user-form">User form</a></li><li><a href="users.html?open=user-edit">Edit form</a></li><li><a href="users.html?open=user-taken">Name already used</a></li><li><a href="users.html?open=delete-user">Delete dialog</a></li></ul></li>
+<li><a href="settings.html">Settings</a><ul><li><a href="settings.html?state=errors">Password errors</a></li><li><a href="settings.html?toast=Password+changed">Password changed</a></li></ul></li>
+<li><a href="not-found.html">Not Found</a><ul><li><a href="not-found-signed-out.html">Signed out</a></li></ul></li>
+<li><a href="no-access.html">No Access</a><ul><li><a href="no-access.html?role=user">As a regular user</a></li></ul></li>
+<li><a href="foundations.html">Foundations</a><ul></ul></li></ul></main>
+<div class="toasts" role="status"></div>
+<template id="toast"><div class="toast"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span><button type="button" class="icon-btn" aria-label="Dismiss"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></template>
+</body>
+</html>
