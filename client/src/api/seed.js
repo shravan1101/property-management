@@ -101,6 +101,11 @@ function makeProperties(owners) {
     const land = type === 'Land';
     const noPhoto = number % 23 === 0;
     const items = noPhoto ? [] : media(propertyId, land ? [picture] : [picture, 'interior', 'garden']);
+    if (number === 142) {
+      for (const [n, url, originalName, size] of [[1, 'walkthrough', 'walk-through.webm', 112_321], [2, 'garden-tour', 'garden-tour.webm', 47_202]]) {
+        items.push({ id: `${propertyId}-v${n}`, kind: 'video', url, originalName, mimeType: 'video/webm', size, uploadedAt: new Date(START).toISOString() });
+      }
+    }
     const createdAt = new Date(START - index * 2 * day).toISOString();
     return {
       propertyId,

@@ -18,6 +18,16 @@ export function Photo({ property }) {
 
 export const placeOf = ({ location }) => [location.area, location.city].filter(Boolean).join(', ');
 
+const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+// What deleting a property takes with it, for the confirmation.
+export function lossText(property) {
+  const photos = property.media.filter((m) => m.kind === 'image').length;
+  const videos = property.media.length - photos;
+  const parts = [photos && count(photos, 'photo'), videos && count(videos, 'video')].filter(Boolean);
+  return parts.length ? `This also deletes its ${parts.join(' and ')}. ` : '';
+}
+
 export function PropertyCard({ property, linkState }) {
   return (
     <article className="card">

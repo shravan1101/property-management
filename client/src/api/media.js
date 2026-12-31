@@ -6,8 +6,10 @@ import garden from '../assets/garden.svg';
 import house from '../assets/house.svg';
 import interior from '../assets/interior.svg';
 import land from '../assets/land.svg';
+import walkthrough from '../assets/walkthrough.webm';
+import gardenTour from '../assets/garden-tour.webm';
 
-const SAMPLES = { apartment, commercial, garden, house, interior, land };
+const SAMPLES = { apartment, commercial, garden, house, interior, land, walkthrough, 'garden-tour': gardenTour };
 
 export const mediaUrl = (media) => SAMPLES[media.url] ?? media.url;
 

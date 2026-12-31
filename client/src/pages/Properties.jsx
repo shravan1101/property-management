@@ -7,7 +7,7 @@ import Dialog from '../components/Dialog.jsx';
 import { Select, SelectField, TextField } from '../components/Field.jsx';
 import Message from '../components/Message.jsx';
 import Pagination from '../components/Pagination.jsx';
-import { CardSkeletons, Photo, placeOf, PropertyCard, StatusBadge } from '../components/Property.jsx';
+import { CardSkeletons, lossText, Photo, placeOf, PropertyCard, StatusBadge } from '../components/Property.jsx';
 import { usePageTitle } from '../components/usePageTitle.js';
 import { useRequest } from '../components/useRequest.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -115,14 +115,6 @@ function PropertyTable({ items, isAdmin, linkState, onDelete }) {
       </table>
     </div>
   );
-}
-
-const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-function losses(property) {
-  const photos = property.media.filter((m) => m.kind === 'image').length;
-  const videos = property.media.length - photos;
-  const parts = [photos && count(photos, 'photo'), videos && count(videos, 'video')].filter(Boolean);
-  return parts.length ? `This also deletes its ${parts.join(' and ')}. ` : '';
 }
 
 export default function Properties() {
@@ -271,7 +263,7 @@ export default function Properties() {
       </Dialog>
 
       <ConfirmDialog open={confirming} onClose={() => setConfirming(false)} title={`Delete ${doomed?.propertyName ?? ''}?`} action="Delete property" onConfirm={remove}>
-        {doomed && losses(doomed)}You can&apos;t undo this.
+        {doomed && lossText(doomed)}You can&apos;t undo this.
       </ConfirmDialog>
     </>
   );
