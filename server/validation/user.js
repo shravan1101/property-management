@@ -24,3 +24,9 @@ export const passwordChange = z.object({
   currentPassword: z.string({ error: 'Enter your current password.' }).min(1, 'Enter your current password.').max(200),
   newPassword: password,
 });
+
+// Editing: only the fields sent are changed. An empty password keeps the old one.
+export const userChanges = newUser.partial().extend({
+  password: z.preprocess((value) => value || undefined, password.optional()),
+  isActive: z.boolean().optional(),
+});

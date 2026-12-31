@@ -7,6 +7,7 @@ import request from 'supertest';
 import { createApp } from '../app.js';
 import { connectDatabase, disconnectDatabase } from '../config/db.js';
 import { loadConfig } from '../config/env.js';
+import { createUser } from '../lib/users.js';
 
 const TEST_DB = 'property_management_test';
 
@@ -51,3 +52,15 @@ export async function signIn(app, login, password) {
 
 export const cookieValue = (res, name) =>
   res.headers['set-cookie']?.find((c) => c.startsWith(`${name}=`))?.split(';')[0].slice(name.length + 1);
+
+export const PASSWORD = 'first-password-123';
+
+export const addUser = (username, role = 'user') =>
+  createUser({ username, email: `${username}@example.com`, password: PASSWORD, role });
+
+// One admin and one regular user, both signed in.
+export async function signInBoth(app) {
+  await addUser('alex', 'admin');
+  await addUser('jo');
+  return { admin: await signIn(app, 'alex', PASSWORD), user: await signIn(app, 'jo', PASSWORD) };
+}
