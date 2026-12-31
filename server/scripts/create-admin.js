@@ -1,32 +1,11 @@
 // Makes an admin account. Run it on this PC: npm run create-admin
-import readline from 'node:readline';
-import { Writable } from 'node:stream';
 import { connectDatabase, disconnectDatabase } from '../config/db.js';
 import { loadConfig } from '../config/env.js';
+import { createPrompt } from '../lib/ask.js';
 import { createUser } from '../lib/users.js';
 import { User } from '../models/User.js';
 
-// Typed passwords are not shown.
-let hidden = false;
-const output = new Writable({
-  write(chunk, encoding, done) {
-    if (!hidden) process.stdout.write(chunk, encoding);
-    done();
-  },
-});
-const rl = readline.createInterface({ input: process.stdin, output, terminal: process.stdin.isTTY });
-rl.on('SIGINT', () => process.exit(1));
-const lines = rl[Symbol.asyncIterator]();
-
-async function ask(question, secret = false) {
-  process.stdout.write(question);
-  hidden = secret;
-  const { value, done } = await lines.next();
-  hidden = false;
-  if (secret) process.stdout.write('\n');
-  if (done) throw new Error('Cancelled.');
-  return value;
-}
+const { ask, close } = createPrompt();
 
 try {
   await connectDatabase(loadConfig().mongoUri);
@@ -43,6 +22,6 @@ try {
   console.error(error.fields ? Object.values(error.fields).join('\n') : error.message);
   process.exitCode = 1;
 } finally {
-  rl.close();
+  close();
   await disconnectDatabase();
 }

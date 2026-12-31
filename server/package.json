@@ -9,7 +9,8 @@
     "start": "node --env-file=.env server.js",
     "test": "node --test --test-concurrency=1",
     "create-admin": "node --env-file=.env scripts/create-admin.js",
-    "setup-env": "node scripts/setup-env.js"
+    "setup-env": "node scripts/setup-env.js",
+    "try-backend": "node scripts/try-backend.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
