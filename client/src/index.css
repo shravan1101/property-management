@@ -479,3 +479,32 @@ dialog::backdrop { background: rgb(12 24 25 / 0.6); }
     .stack { grid-template-columns: minmax(0, 1fr); }
   }
 }
+
+@layer components {
+  video.player { display: block; width: 100%; object-fit: contain; }
+  .video-error { margin-top: 12px; }
+  .picker { position: relative; }
+  .options { position: absolute; top: 100%; left: 0; right: 0; z-index: 3; max-height: 280px; overflow-y: auto; margin-top: 4px; padding: 4px; background: var(--raised); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 24px rgb(12 24 25 / 0.2); }
+  .options li { display: flex; justify-content: space-between; gap: 12px; min-height: 44px; padding: 10px 8px; border-radius: var(--radius); cursor: pointer; }
+  .options li[aria-selected="true"], .options li[role="option"]:hover { background: var(--tint); }
+  .form-dialog form { display: grid; gap: 20px; }
+  textarea.input { font: inherit; }
+  @media (max-width: 679px) {
+    .form-dialog .dialog-body { min-height: 100%; grid-template-rows: auto 1fr; }
+    .form-dialog form { min-height: 0; grid-template-rows: 1fr auto; }
+  }
+}
+
+@layer components {
+  /* The save bar sits at the bottom of the window, across the whole content area. */
+  .content > .form-bar { margin: auto calc(-1 * var(--gutter)) calc(-1 * var(--gutter)); }
+  .drop.is-over { border-color: var(--primary); background: var(--tint); }
+  .rejected { display: grid; gap: 4px; }
+  .upload .photo { object-position: 50% 50%; }
+  .upload-info .link-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.text-danger { color: var(--danger); }
+}
+
+@layer components {
+  body:has(.form-bar) .toasts { bottom: 88px; }
+}

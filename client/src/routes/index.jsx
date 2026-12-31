@@ -6,6 +6,7 @@ import Login from '../pages/Login.jsx';
 import NotFound from '../pages/NotFound.jsx';
 import Properties from '../pages/Properties.jsx';
 import PropertyDetail from '../pages/PropertyDetail.jsx';
+import { EditProperty, NewProperty } from '../pages/PropertyForm.jsx';
 import { GuestOnly, RequireAdmin, RequireAuth } from './guards.jsx';
 
 function Unknown() {
@@ -36,8 +37,8 @@ export default function AppRoutes() {
           <Route path="owners/:id" element={<ComingSoon title="Owner Detail" />} />
           <Route path="settings" element={<ComingSoon title="Settings" />} />
           <Route element={<RequireAdmin />}>
-            <Route path="properties/new" element={<ComingSoon title="Add Property" />} />
-            <Route path="properties/:id/edit" element={<ComingSoon title="Edit Property" />} />
+            <Route path="properties/new" element={<NewProperty />} />
+            <Route path="properties/:id/edit" element={<ById page={EditProperty} />} />
             <Route path="users" element={<ComingSoon title="Manage Users" />} />
           </Route>
         </Route>

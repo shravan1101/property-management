@@ -37,6 +37,10 @@ function currentUser() {
 function admin() {
   if (currentUser().role !== 'admin') fail(403, 'Only admins can do that.');
 }
+// To see a failed upload: sessionStorage.setItem('mock-upload-fail', '1').
+function checkUpload(file) {
+  if (file.kind === 'video' && storage?.getItem('mock-upload-fail')) fail(500, 'The upload was interrupted.');
+}
 const find = (list, key, value, what) => list.find((item) => item[key] === value) ?? fail(404, `${what} not found.`);
 const findProperty = (id) => find(db.properties, 'propertyId', id, 'Property');
 const findOwner = (id) => find(db.owners, 'id', id, 'Owner');
@@ -206,6 +210,7 @@ const routes = [
   ['POST', '/properties/:id/media', ({ params, body }) => {
     admin();
     const property = findProperty(params.id);
+    body.files.forEach(checkUpload);
     const added = body.files.map((file) => ({ ...file, id: newId('med'), uploadedAt: now() }));
     property.media.push(...added);
     property.coverMediaId ??= added.find((m) => m.kind === 'image')?.id ?? null;
@@ -214,6 +219,7 @@ const routes = [
   ['PUT', '/properties/:id/media/:mediaId', ({ params, body }) => {
     admin();
     const property = findProperty(params.id);
+    checkUpload(body.file);
     Object.assign(find(property.media, 'id', params.mediaId, 'File'), body.file, { id: params.mediaId, uploadedAt: now() });
     return withOwner(property);
   }],

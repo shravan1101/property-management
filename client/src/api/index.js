@@ -36,8 +36,18 @@ export const api = {
   updateProperty: (propertyId, body) => request('PUT', `/properties/${id(propertyId)}`, { body }),
   deleteProperty: (propertyId) => request('DELETE', `/properties/${id(propertyId)}`),
 
-  addMedia: (propertyId, files) => request('POST', `/properties/${id(propertyId)}/media`, { body: { files } }),
-  replaceMedia: (propertyId, mediaId, file) => request('PUT', `/properties/${id(propertyId)}/media/${id(mediaId)}`, { body: { file } }),
+  // One file at a time, so each can show its own progress. The mock only
+  // pretends to send it; the real version sends the file with XMLHttpRequest.
+  uploadMedia: async (propertyId, file, { replaces, onProgress } = {}) => {
+    for (const part of [0.25, 0.6, 0.9]) {
+      onProgress?.(part);
+      await new Promise((resolve) => setTimeout(resolve, 120));
+    }
+    const base = `/properties/${id(propertyId)}/media`;
+    return replaces
+      ? request('PUT', `${base}/${id(replaces)}`, { body: { file } })
+      : request('POST', base, { body: { files: [file] } });
+  },
   deleteMedia: (propertyId, mediaId) => request('DELETE', `/properties/${id(propertyId)}/media/${id(mediaId)}`),
   setCover: (propertyId, mediaId) => request('PUT', `/properties/${id(propertyId)}/cover`, { body: { mediaId } }),
 

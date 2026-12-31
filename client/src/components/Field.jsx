@@ -15,6 +15,17 @@ export function TextField({ label, error, icon: Icon, ...input }) {
   );
 }
 
+export function TextAreaField({ label, error, ...area }) {
+  const id = useId();
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <textarea id={id} className="input" aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `${id}-error` : undefined} {...area} />
+      {error && <p className="error" id={`${id}-error`}>{error}</p>}
+    </div>
+  );
+}
+
 export function Select({ children, ...select }) {
   return (
     <span className="with-icon trail">

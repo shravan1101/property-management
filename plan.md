@@ -111,7 +111,7 @@ Rules
 - [x] App shell, login, route guards, light/dark mode
 - [x] Properties list: search, filters, sorting and paging, all kept in the URL
 - [x] Property detail: gallery and video player
-- [ ] Add/edit form with media upload
+- [x] Add/edit form with media upload
 - [ ] Dashboard, owners, users, settings
 - [ ] Check every page in both roles, both themes and three widths
 
