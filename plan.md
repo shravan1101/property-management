@@ -105,10 +105,10 @@ Rules
 
 ### Phase 3: Frontend with mock data
 - [x] Folders, dependencies, configuration and `CLAUDE.md`
-- [ ] Vite, Tailwind and React Router, with theme tokens from the design
-- [ ] Fonts and icons bundled locally
-- [ ] Mock API with an admin and a regular user
-- [ ] App shell, login, route guards, light/dark mode
+- [x] Vite, Tailwind and React Router, with theme tokens from the design
+- [x] Fonts and icons bundled locally
+- [x] Mock API with an admin and a regular user
+- [x] App shell, login, route guards, light/dark mode
 - [ ] Properties list: search, filters, sorting and paging, all kept in the URL
 - [ ] Property detail: gallery and video player
 - [ ] Add/edit form with media upload

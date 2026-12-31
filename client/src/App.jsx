@@ -1,3 +1,13 @@
+import { BrowserRouter } from 'react-router';
+import { AuthProvider } from './context/AuthContext.jsx';
+import AppRoutes from './routes/index.jsx';
+
 export default function App() {
-  return <main className="content"><h1>Property Manager</h1></main>;
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </AuthProvider>
+  );
 }

@@ -27,7 +27,7 @@ const fail = (status, message, fields) => {
 const now = () => new Date().toISOString();
 const text = (value) => String(value ?? '').trim();
 const newId = (prefix) => `${prefix}-${(db.nextId += 1)}`;
-const publicUser = ({ password: _password, ...user }) => user;
+const publicUser = (user) => Object.fromEntries(Object.entries(user).filter(([key]) => key !== 'password'));
 
 function currentUser() {
   const user = db.users.find((u) => u.id === session && u.isActive);

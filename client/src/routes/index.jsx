@@ -1,0 +1,41 @@
+import { Route, Routes } from 'react-router';
+import { useAuth } from '../context/AuthContext.jsx';
+import AppShell from '../layouts/AppShell.jsx';
+import ComingSoon from '../pages/ComingSoon.jsx';
+import Login from '../pages/Login.jsx';
+import NotFound from '../pages/NotFound.jsx';
+import { GuestOnly, RequireAdmin, RequireAuth } from './guards.jsx';
+
+function Unknown() {
+  const { user } = useAuth();
+  if (user === undefined) return null;
+  return user ? <AppShell><NotFound /></AppShell> : <NotFound />;
+}
+
+export default function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<GuestOnly />}>
+        <Route path="/login" element={<Login />} />
+      </Route>
+
+      <Route element={<RequireAuth />}>
+        <Route element={<AppShell />}>
+          <Route index element={<ComingSoon title="Dashboard" />} />
+          <Route path="properties" element={<ComingSoon title="All Properties" />} />
+          <Route path="properties/:id" element={<ComingSoon title="Property Detail" />} />
+          <Route path="owners" element={<ComingSoon title="Property Owners" />} />
+          <Route path="owners/:id" element={<ComingSoon title="Owner Detail" />} />
+          <Route path="settings" element={<ComingSoon title="Settings" />} />
+          <Route element={<RequireAdmin />}>
+            <Route path="properties/new" element={<ComingSoon title="Add Property" />} />
+            <Route path="properties/:id/edit" element={<ComingSoon title="Edit Property" />} />
+            <Route path="users" element={<ComingSoon title="Manage Users" />} />
+          </Route>
+        </Route>
+      </Route>
+
+      <Route path="*" element={<Unknown />} />
+    </Routes>
+  );
+}
