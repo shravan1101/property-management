@@ -134,9 +134,9 @@ Rules
 - [x] README: setup, finding the PC's IP address, backups, troubleshooting
 
 ### Phase 6: Final checks
-- [ ] Permissions tested through the API, not only by hiding buttons
-- [ ] Combined filters, rejected uploads, video seeking, media cleanup after deletion
-- [ ] A backup restored successfully
+- [x] Permissions tested through the API, not only by hiding buttons
+- [x] Combined filters, rejected uploads, video seeking, media cleanup after deletion
+- [x] A backup restored successfully
 - [ ] Opened from a phone on the same Wi-Fi, with the internet disconnected
 
 ## Known limits
