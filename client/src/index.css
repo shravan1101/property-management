@@ -52,6 +52,15 @@
   --photo-dim: brightness(0.72);
 }
 
+/* Sizes that change with the screen. These stay outside @layer: a :root rule
+   inside a layer would lose to the tokens above. */
+@media (max-width: 1179px) {
+  :root { --gutter: 24px; }
+}
+@media (max-width: 679px) {
+  :root { --gutter: 16px; --control: 48px; }
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -369,7 +378,6 @@ dialog::backdrop { background: rgb(12 24 25 / 0.6); }
 
 /* ---------- Tablet ---------- */
 @media (max-width: 1179px) {
-  :root { --gutter: 24px; }
   .app { grid-template-columns: 72px minmax(0, 1fr); }
   .sidebar-inner { padding: 16px 12px; }
   .sidebar .brand { padding: 0; justify-content: center; }
@@ -393,7 +401,6 @@ dialog::backdrop { background: rgb(12 24 25 / 0.6); }
 
 /* ---------- Mobile ---------- */
 @media (max-width: 679px) {
-  :root { --gutter: 16px; --control: 48px; }
   .app { grid-template-columns: minmax(0, 1fr); }
   .sidebar, .topbar-search, .account-name, .desktop-only { display: none !important; }
   .mobile-only { display: inline-grid; }
@@ -507,4 +514,24 @@ dialog::backdrop { background: rgb(12 24 25 / 0.6); }
 
 @layer components {
   body:has(.form-bar) .toasts { bottom: 88px; }
+}
+
+@layer components {
+  .narrow-search { max-width: 400px; width: 100%; }
+  .table-skeleton { display: grid; gap: 28px; padding: 24px 16px; }
+  .table-skeleton .skel { height: 14px; }
+  .role-hint { margin-top: -10px; }
+  .btn.start { justify-self: start; }
+}
+
+@layer components {
+  .contact.view-owner { color: var(--primary); font-weight: 600; }
+}
+
+@layer components {
+  @media (max-width: 679px) {
+    /* Finger-sized targets, where the design's were a little small. */
+    .with-icon .icon-btn { width: 44px; height: 44px; margin-top: -22px; }
+    .upload-info > div > * { display: inline-flex; align-items: center; min-height: 44px; }
+  }
 }

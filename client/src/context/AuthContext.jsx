@@ -29,7 +29,12 @@ export function AuthProvider({ children }) {
     setState({ user: null, loggedOut: true });
   };
 
-  const value = { ...state, isAdmin: state.user?.role === 'admin', login, logout };
+  const refresh = async () => {
+    const { user } = await api.me();
+    setState({ user, loggedOut: false });
+  };
+
+  const value = { ...state, isAdmin: state.user?.role === 'admin', login, logout, refresh };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

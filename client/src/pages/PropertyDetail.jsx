@@ -218,7 +218,7 @@ export default function PropertyDetail({ id }) {
               <strong>{owner.ownerName}</strong>
               <a className="contact" href={`tel:${owner.phone.replace(/\s/g, '')}`}><Phone className="icon" />{owner.phone}</a>
               {owner.email && <a className="contact" href={`mailto:${owner.email}`}><Mail className="icon" />{owner.email}</a>}
-              <Link to={`/owners/${owner.id}`}>View owner</Link>
+              <Link className="contact view-owner" to={`/owners/${owner.id}`}>View owner</Link>
             </section>
             <p className="small muted">Added {longDate(property.createdAt)}<br />Last updated {longDate(property.updatedAt)}</p>
           </div>

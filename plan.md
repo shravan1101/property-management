@@ -112,8 +112,8 @@ Rules
 - [x] Properties list: search, filters, sorting and paging, all kept in the URL
 - [x] Property detail: gallery and video player
 - [x] Add/edit form with media upload
-- [ ] Dashboard, owners, users, settings
-- [ ] Check every page in both roles, both themes and three widths
+- [x] Dashboard, owners, users, settings
+- [x] Check every page in both roles, both themes and three widths
 
 ### Phase 4: Backend
 - [ ] Express, environment config, MongoDB connection, error handling

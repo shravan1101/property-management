@@ -1,13 +1,14 @@
 import { Building2, LayoutGrid, List, ListFilter, Pencil, Plus, RefreshCw, Search, Trash2, TriangleAlert, X } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { api, STATUSES, TYPES } from '../api/index.js';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import Dialog from '../components/Dialog.jsx';
-import { Select, SelectField, TextField } from '../components/Field.jsx';
+import { Select, SelectField } from '../components/Field.jsx';
 import Message from '../components/Message.jsx';
 import Pagination from '../components/Pagination.jsx';
 import { CardSkeletons, lossText, Photo, placeOf, PropertyCard, StatusBadge } from '../components/Property.jsx';
+import SearchBox from '../components/SearchBox.jsx';
 import { usePageTitle } from '../components/usePageTitle.js';
 import { useRequest } from '../components/useRequest.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -25,25 +26,6 @@ const SORTS = [
   ['location-desc', 'Location, Z to A'],
 ];
 const shortDate = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-
-// The search box types freely and writes to the URL after a short pause.
-function SearchBox({ value, onSearch }) {
-  const [typed, setTyped] = useState(value);
-  const [seen, setSeen] = useState(value);
-  // Follow the URL when it changes elsewhere: a chip, the top bar, Back.
-  if (value !== seen) {
-    setSeen(value);
-    if (value !== typed.trim()) setTyped(value);
-  }
-
-  useEffect(() => {
-    if (typed.trim() === value) return undefined;
-    const timer = setTimeout(() => onSearch(typed.trim()), 300);
-    return () => clearTimeout(timer);
-  }, [typed, value, onSearch]);
-
-  return <TextField label="Search" type="search" name="q" icon={Search} placeholder="Name, ID, address or owner" value={typed} onChange={(event) => setTyped(event.target.value)} />;
-}
 
 function FilterSelects({ values, options, onChange }) {
   const areas = options.areas.filter((a) => !values.city || a.city === values.city);
@@ -220,7 +202,7 @@ export default function Properties() {
       </div>
 
       <form className="filters" role="search" onSubmit={(event) => { event.preventDefault(); onSearch(new FormData(event.currentTarget).get('q').trim()); }}>
-        <SearchBox value={values.q} onSearch={onSearch} />
+        <SearchBox value={values.q} onSearch={onSearch} placeholder="Name, ID, address or owner" />
         <FilterSelects values={values} options={options} onChange={setFilter} />
         <button type="button" className="btn secondary mobile-only" onClick={() => setSheet(true)}>
           <ListFilter className="icon" />Filters
