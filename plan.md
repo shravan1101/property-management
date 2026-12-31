@@ -116,7 +116,7 @@ Rules
 - [x] Check every page in both roles, both themes and three widths
 
 ### Phase 4: Backend
-- [ ] Express, environment config, MongoDB connection, error handling
+- [x] Express, environment config, MongoDB connection, error handling
 - [ ] Models, indexes, validation, first-admin script
 - [ ] Auth: bcrypt, JWT in an httpOnly SameSite cookie, login rate limit, CSRF protection
 - [ ] Role checks on every admin route

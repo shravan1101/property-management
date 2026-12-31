@@ -16,7 +16,8 @@
     "start": "npm start -w server",
     "test": "npm test -w server",
     "lint": "eslint .",
-    "create-admin": "npm run create-admin -w server"
+    "create-admin": "npm run create-admin -w server",
+    "setup-env": "npm run setup-env -w server"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
