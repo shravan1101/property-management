@@ -117,7 +117,7 @@ Rules
 
 ### Phase 4: Backend
 - [x] Express, environment config, MongoDB connection, error handling
-- [ ] Models, indexes, validation, first-admin script
+- [x] Models, indexes, validation, first-admin script
 - [ ] Auth: bcrypt, JWT in an httpOnly SameSite cookie, login rate limit, CSRF protection
 - [ ] Role checks on every admin route
 - [ ] Property, owner, user and dashboard APIs
