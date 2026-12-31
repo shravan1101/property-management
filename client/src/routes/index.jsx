@@ -4,6 +4,7 @@ import AppShell from '../layouts/AppShell.jsx';
 import ComingSoon from '../pages/ComingSoon.jsx';
 import Login from '../pages/Login.jsx';
 import NotFound from '../pages/NotFound.jsx';
+import Properties from '../pages/Properties.jsx';
 import { GuestOnly, RequireAdmin, RequireAuth } from './guards.jsx';
 
 function Unknown() {
@@ -22,7 +23,7 @@ export default function AppRoutes() {
       <Route element={<RequireAuth />}>
         <Route element={<AppShell />}>
           <Route index element={<ComingSoon title="Dashboard" />} />
-          <Route path="properties" element={<ComingSoon title="All Properties" />} />
+          <Route path="properties" element={<Properties />} />
           <Route path="properties/:id" element={<ComingSoon title="Property Detail" />} />
           <Route path="owners" element={<ComingSoon title="Property Owners" />} />
           <Route path="owners/:id" element={<ComingSoon title="Owner Detail" />} />
