@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-role="admin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Line pattern | Property Manager</title>
+<link rel="stylesheet" href="styles.css">
+<script src="preview.js"></script>
+<script src="lines.js" defer></script>
+<style>
+.pattern { display: grid; grid-template-columns: minmax(0, 1fr) 300px; height: 100vh; }
+.pattern .lines { position: relative; }
+.pattern form { display: grid; gap: 20px; align-content: start; padding: 24px; overflow-y: auto; border-left: 1px solid var(--border); }
+.pattern fieldset { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; }
+.pattern .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pattern output { float: right; font-weight: 500; }
+.pattern input[type="range"] { width: 100%; accent-color: var(--accent); }
+@media (max-width: 679px) { .pattern { grid-template-columns: minmax(0, 1fr); grid-template-rows: 50vh auto; height: auto; } .pattern form { border: 0; } }
+</style>
+</head>
+<body>
+<main class="pattern">
+<div class="lines" data-lines="login" aria-hidden="true"></div>
+<form>
+<a class="back" href="index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>All designs</a>
+<div><h1>Line pattern</h1><p class="muted">Move the mouse over the lines. Each number always draws the same pattern.</p></div>
+<div class="field"><label for="theme">Theme</label><span class="with-icon trail"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg><select id="theme" class="input" name="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="warm">Warm</option><option value="device">Match device</option></select></span></div>
+<fieldset>
+<div class="field"><label for="seed">Pattern number</label><input id="seed" class="input" type="number" min="1" max="99999" data-set="seed"></div>
+<div class="pair"><button type="button" class="btn secondary" data-seed="-1">Previous</button><button type="button" class="btn secondary" data-seed="1">Next</button></div>
+<button type="button" class="btn secondary" data-seed="random">Random</button>
+</fieldset>
+<fieldset>
+<div class="field"><label for="gap">Space between lines <output></output></label><input id="gap" type="range" min="16" max="70" step="1" data-set="gap"></div>
+<div class="field"><label for="flow">Sideways flow <output></output></label><input id="flow" type="range" min="0" max="1" step="0.05" data-set="flow"></div>
+<div class="field"><label for="speed">Movement <output></output></label><input id="speed" type="range" min="0" max="4" step="0.1" data-set="speed"></div>
+<div class="field"><label for="push">Mouse strength <output></output></label><input id="push" type="range" min="0" max="2" step="0.1" data-set="push"></div>
+<div class="field"><label for="reach">Mouse reach <output></output></label><input id="reach" type="range" min="40" max="260" step="5" data-set="reach"></div>
+</fieldset>
+<div class="pair"><button type="button" class="btn secondary" data-reset>Reset</button><button type="button" class="btn" data-save>Save picture</button></div>
+</form>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const { lines } = document.querySelector('.lines');
+  const start = { ...lines.options };
+  const inputs = [...document.querySelectorAll('[data-set]')];
+  const show = () => inputs.forEach((input) => {
+    input.value = lines.options[input.dataset.set];
+    const output = input.parentElement.querySelector('output');
+    if (output) output.textContent = input.value;
+  });
+  const set = (options) => { lines.set(options); show(); };
+  inputs.forEach((input) => input.addEventListener(input.type === 'number' ? 'change' : 'input', () => {
+    const value = Number(input.value);
+    set({ [input.dataset.set]: input.type === 'number' ? Math.min(99999, Math.max(1, Math.round(value) || 1)) : value });
+  }));
+  document.querySelectorAll('[data-seed]').forEach((button) => button.addEventListener('click', () => {
+    const { seed } = button.dataset;
+    set({ seed: seed === 'random' ? 1 + Math.floor(Math.random() * 99999) : Math.max(1, lines.options.seed + Number(seed)) });
+  }));
+  document.querySelector('[data-reset]').addEventListener('click', () => set(start));
+  document.querySelector('[data-save]').addEventListener('click', () => {
+    const picture = document.createElement('a');
+    picture.href = lines.canvas.toDataURL('image/png');
+    picture.download = `line-pattern-${lines.options.seed}.png`;
+    picture.click();
+  });
+  show();
+});
+</script>
+</body>
+</html>

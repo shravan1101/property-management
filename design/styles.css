@@ -35,8 +35,7 @@
   --accent: #6b47a6;
   --bar: #7e5cb7;
   --tint: #efe8d3;
-  --line-1: #ffbe18;
-  --line-2: #7e5cb7;
+  --line: #ffbe18;
   --fill-1: #fffaf0;
   --on-fill-1: #242424;
   --fill-2: #ffbe18;
@@ -103,8 +102,7 @@
   --accent: #452829;
   --bar: #452829;
   --tint: #e8d1c5;
-  --line-1: #d0b0a1;
-  --line-2: #452829;
+  --line: #876659;
   --fill-1: #f3e8df;
   --on-fill-1: #452829;
   --fill-2: #57595b;
@@ -188,7 +186,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .lines { overflow: hidden; pointer-events: none; }
 .lines canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lines.top { position: absolute; inset: 0 0 auto; height: calc(72px + var(--gutter)); }
-.lines.side { position: relative; flex: 1; min-height: 0; margin: -4px -12px; }
+.lines.side { position: relative; flex: 1; min-height: 0; margin: -4px -12px -20px; }
+:root[data-role="user"] .lines.side { margin-bottom: -12px; }
 .lines.login { position: absolute; inset: 0; }
 .topbar { position: relative; }
 .content { position: relative; flex: 1; padding: var(--gutter); display: flex; flex-direction: column; gap: 24px; }
@@ -505,6 +504,7 @@ dialog::backdrop { background: rgb(28 27 25 / 0.6); }
   .filters > :first-child { grid-column: 1 / -1; }
   .filters > :nth-child(5), .filters > :nth-child(6) { grid-column: span 3; }
   .nav-box { display: none; }
+  .sidebar .lines.side { margin-bottom: -12px; }
   .welcome { grid-template-columns: minmax(0, 1fr); margin-right: 0; padding: 24px; }
   .welcome-text h1 { max-width: none; }
   .welcome-cards { margin-right: 0; }
@@ -610,6 +610,7 @@ dialog::backdrop { background: rgb(28 27 25 / 0.6); }
 }
 @media (max-height: 659px) {
   .nav-box { display: none; }
+  .sidebar .lines.side { margin-bottom: -12px; }
 }
 
 /* Shown on phones only. Kept last so nothing above overrides it. */
