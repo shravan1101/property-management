@@ -1,8 +1,9 @@
 // Draws the line artwork: node design/make-art.mjs
 // The same seed always gives the same drawing. Drawings that change colour with
 // the theme go straight into the pages, between <!--art:name--> and <!--/art-->.
-// The sample property pictures are saved in assets/.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+// The sample property pictures are saved in assets/, and the drawings the website
+// uses in client/src/assets/.
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const here = (name) => fileURLToPath(new URL(name, import.meta.url));
@@ -151,6 +152,10 @@ for (const name of readdirSync(here('.')).filter((file) => file.endsWith('.html'
   if (filled !== page) writeFileSync(here(name), filled);
 }
 
+// ---------- Website ----------
+mkdirSync(here('../client/src/assets/art/'), { recursive: true });
+for (const [name, svg] of Object.entries(drawings)) writeFileSync(here(`../client/src/assets/art/${name}.svg`), `${svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')}\n`);
+
 // ---------- Sample property pictures ----------
 const STYLE = `<style>path{stroke:#242424;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.paper{fill:#fffaf0}.one,.glow{fill:#ffbe18}.two{fill:#7e5cb7}.ink,.solid{fill:#242424}.dim{fill:#fffaf0;opacity:.55}.line{fill:none}.pane{fill:none;stroke:#fffaf0}.solid,.dim,.glow{stroke:none}</style>`;
 const picture = (name, back, ground, body) => writeFileSync(
@@ -186,4 +191,5 @@ for (let level = 1; level < 9; level += 1) {
 writeFileSync(here('assets/land.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">${STYLE}<g stroke="none"><rect width="360" height="220" fill="#dfe5c3"/></g><g opacity=".45">${draw('line', land.join(''))}</g>${draw('one', shape([92, 150], [150, 72], [268, 84], [290, 158]))}${draw('line', line([121, 111], [279, 121]))}${[[92, 150], [150, 72], [268, 84], [290, 158]].map(([x, y]) => draw('two', shape([x - 4, y], [x - 4, y - 20], [x + 4, y - 20], [x + 4, y]))).join('')}</svg>\n`);
 
 // No photo yet: an outline that suits every theme.
-writeFileSync(here('assets/none.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220"><style>path{fill:none!important;stroke:#8b8272;stroke-width:2;stroke-linejoin:round}.ink,.pane{stroke-width:1.5}</style>${house(180, 176, 16)}</svg>\n`);
+const none = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220"><style>path{fill:none!important;stroke:#8b8272;stroke-width:2;stroke-linejoin:round}.ink,.pane{stroke-width:1.5}</style>${house(180, 176, 16)}</svg>\n`;
+for (const place of ['assets/none.svg', '../client/src/assets/none.svg']) writeFileSync(here(place), none);

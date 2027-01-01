@@ -520,6 +520,7 @@ dialog::backdrop { background: rgb(28 27 25 / 0.6); }
   .hide-tablet { display: none; }
   .login { grid-template-columns: minmax(0, 1fr); grid-template-rows: 400px 1fr; }
   .login-art { grid-row: 1; }
+  .login-art .art { left: 50%; width: auto; height: 92%; aspect-ratio: 900 / 620; translate: -50%; }
   .login-form { align-items: start; }
   .three { grid-template-columns: 1fr 1fr; }
 }
@@ -599,6 +600,7 @@ dialog::backdrop { background: rgb(28 27 25 / 0.6); }
   .viewer img { grid-column: 1 / -1; height: 100%; }
   .viewer .step { grid-row: 3; }
   .login { grid-template-rows: 270px 1fr; }
+  .login-art .art { height: auto; width: 100%; }
   .login-form { padding: 32px 16px; }
   .doc-table > li { grid-template-columns: minmax(0, 1fr); }
   .doc-table ul a { display: inline-flex; align-items: center; min-height: 36px; }
