@@ -1,47 +1,56 @@
 # Property Management App: Design Brief
 
-What to design in Paper: every page, what it contains, who can open it, and where it leads. The build order and API are in [plan.md](plan.md).
+Every page, what it contains, who can open it, and where it leads. The finished designs are in `design/` (open `design/index.html`), and the website matches them. The build order and API are in [plan.md](plan.md).
 
 ## 1. Direction
 
-A calm, practical records tool. Property photos supply most of the colour, and the interface stays quiet around them. People mostly look things up, so search, status and address must be quick to scan.
+A calm, practical records tool. Property photos supply most of the colour, and the working pages stay quiet around them. People mostly look things up, so search, status and address must be quick to scan.
+
+The look is flat and warm: cream pages, beige panels, black buttons, yellow and purple accents, square corners, thin lines and large, tight headings. The character sits in a few places only: the dashboard cards, the login page and the moving lines.
 
 ## 2. Foundations
 
-These are starting values. Change them in Paper if you like; the final Paper values become the Tailwind theme.
+The exact values are the tokens at the top of `client/src/index.css`. `design/foundations.html` shows them all.
 
 ### Colours
 
-- Background: light `#F5F7F7`, dark `#111617`
-- Surface: light `#FFFFFF`, dark `#1A2122`
-- Raised surface: light `#FFFFFF`, dark `#232C2D`
-- Border: light `#D9E0E0`, dark `#344041`
-- Text: light `#172022`, dark `#E7EDED`
-- Muted text: light `#546164`, dark `#A1AFB1`
-- Primary: light `#0F5E63`, dark `#6CC5CB`
-- Text on primary: light `#FFFFFF`, dark `#0C1819`
+- Background: light `#FEF9EC`, dark `#1C1B19`
+- Surface (panels, cards): light `#EFE8D3`, dark `#292724`
+- Fields and labels: light `#FFFDF6`, dark `#1C1B19`
+- Border: light `#E2DAC2`, dark `#3D3A35`
+- Text: light `#242424`, dark `#F6F0E0`
+- Muted text: light `#625E55`, dark `#B5AE9E`
+- Main buttons: light `#242424`, dark `#F6F0E0`
+- Links and icons: light `#6B47A6`, dark `#C3A9EE`
+- Yellow `#FFBE18` and purple `#7E5CB7` fills, the same in both
 - Danger: light `#B3261E`, dark `#F2A19B`
 
-Status colours, always shown with the status name:
-- Available: light `#1E6B3C`, dark `#7FD19B`
-- Occupied: light `#1F55A5`, dark `#93BBF5`
-- Sold: light `#5B4A8A`, dark `#BFB0EC`
-- Under Maintenance: light `#855000`, dark `#EDBB6B`
+Yellow is only a background or decoration, never text on a light page: it is too faint to read.
 
-Warm theme, an extra choice in Settings next to Light, Dark and Match device:
+Status colours are dots on a small label, always next to the status name:
+- Available: light `#2A7D4F`, dark `#6CC793`
+- Occupied: light `#7E5CB7`, dark `#B598E8`
+- Sold: light `#242424`, dark `#B5AE9E`
+- Under Maintenance: light `#D98A00`, dark `#FFBE18`
+
+Warm theme, an extra choice in Settings next to Light, Dark and Match device. It has the same shapes and layout in its own four colours:
 - Headings, buttons and links `#452829`, body and muted text `#57595B`
 - Background `#F3E8DF`, cards and sections `#E8D1C5`
-- Status and danger colours are slightly darker than in light, to stay readable on the cards
+- The moving lines are brown, and the status dots are a little darker
 
 ### Type, spacing and shape
 
-- Font: Hanken Grotesk, bundled with the app for offline use
-- Page title 28/36 semibold, section title 20/28 semibold, card title 16/24 semibold, body 15/24, small 13/20
+- Font: Inter Tight, bundled with the app for offline use
+- Dashboard heading 46/46, page title 36/40, section title 22/28, card title 16/22, all medium weight and tightly spaced; body 15/22, small 13/20
 - Tabular figures for counts and property IDs
 - Spacing: 4, 8, 12, 16, 24, 32, 48
-- Corners: 6 for inputs and buttons, 10 for cards and dialogs
-- Shadows only on things that float: menus, dialogs, toasts
+- Square corners, and no shadows. Things that float (menus, toasts) have a thin dark outline
 - Touch targets at least 44 px on mobile, and a visible focus ring on every control
+
+### Drawings and moving lines
+
+- The house, skyline, globe and login drawings are made by `design/make-art.mjs` and take their colours from the theme.
+- Winding lines drift behind the top bar, the empty part of the menu and the login page. They bend away from the pointer, never block a click, never cross the login form, and stay still for people who turn animations off. On phones there is no room for them.
 
 ### Artboard sizes
 
@@ -77,6 +86,7 @@ Route rules
 ## 4. App shell (all signed-in pages)
 
 - **Sidebar:** app name, Dashboard `/`, All Properties `/properties`, Property Owners `/owners`, Add Property `/properties/new` (admin), Manage Users `/users` (admin), Settings `/settings`, Logout
+- **Add property box:** for admins, at the bottom of the sidebar on large screens, in place of the Add Property link
 - **Top bar:** property search, light/dark switch, username and role
 - Search opens `/properties?q=...`
 - Logout ends the session and opens `/login`. It is an action, not a page.
@@ -86,7 +96,7 @@ Route rules
 
 ### 5.1 Login: `/login`
 
-- **Contains:** app name, username or email, password with show/hide, Log in button, and the note "Need an account? Ask your administrator."
+- **Contains:** app name, heading, skyline drawing, username or email, password with show/hide, Log in button, and the note "Need an account? Ask your administrator."
 - **Goes to:** `/`, or the page first requested
 - **States:** signing in, wrong details, too many attempts, server unreachable
 - **API:** `POST /api/auth/login`
@@ -94,17 +104,19 @@ Route rules
 ### 5.2 Dashboard: `/`
 
 - **Contains:**
-  - Counts: total properties, total owners, available, occupied
+  - Welcome panel: greeting with the username, total properties, and three picture cards (available, occupied, owners)
   - Properties by location: horizontal bars, highest first
-  - Recently added: the latest 6 property cards
-  - Add Property button (admin)
+  - Properties by status: one divided bar, with the four statuses and their counts
+  - Recently added: a short list of the latest 4, without photos
+  - Add Property button (admin), where the sidebar has no box
 - **Goes to:**
-  - Total properties: `/properties`
+  - View all properties and See all: `/properties`
   - Owners: `/owners`
   - Available: `/properties?status=Available`
   - Occupied: `/properties?status=Occupied`
-  - A location bar: `/properties?city=...`
-  - A property card: `/properties/:id`
+  - A location: `/properties?city=...`
+  - A status: `/properties?status=...`
+  - A recent property: `/properties/:id`
 - **States:** loading placeholders, no properties yet (admins get an Add Property button), failed to load with Retry
 - **API:** `GET /api/dashboard`
 
@@ -214,7 +226,7 @@ On mobile, forms open full screen.
 - Text input, text area, select, searchable select, password input; normal, focus, error, disabled
 - Status badge (4 statuses), filter chip, pagination, card/table switch
 - Property card: with photo, without photo, loading
-- Table row, count tile, location bar, upload tile (uploading, done, failed)
+- Table row, picture card, location bar, upload tile (uploading, done, failed)
 - Empty state, error state, dialog, toast
 
 ## 8. Order to design in Paper

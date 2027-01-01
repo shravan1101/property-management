@@ -39,8 +39,15 @@ How it fits together:
 
 Themes:
 - Light, Dark and Warm, plus Match device (light or dark). Each person's choice is saved in their browser.
-- Colours are tokens at the top of `client/src/index.css`. Use the tokens, never hex values, in components. A new colour token needs a value that works in all three themes.
+- Colours are tokens at the top of `client/src/index.css`. Use the tokens, never hex values, in components. A new colour token needs a value that works in all three themes. Yellow is for backgrounds and decoration only, never text.
+- `design/styles.css` and `client/src/index.css` share their class names. Change a look in both, so the designs stay true.
 - Warm uses the user's own colours: headings `#452829`, body text `#57595B`, background `#F3E8DF`, cards `#E8D1C5`. Don't change these without asking.
+- Square corners and no shadows, in every theme.
+
+Drawings and moving lines:
+- `node design/make-art.mjs` draws the artwork for both `design/` and `client/src/assets/`. Change the script, not the SVG files.
+- `client/src/components/landLines.js` is the moving line pattern, used through `Lines.jsx`. All lines share one clock and one pointer. Try settings in `design/pattern.html`, which uses its own copy, `design/lines.js`.
+- The dashboard's welcome panel tells `AppShell` it is there (`useOutletContext`), so the lines run behind it. On other pages they turn back at the edge.
 
 ## Commands (run from the project root)
 
