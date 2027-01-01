@@ -77,7 +77,7 @@ export default function Settings() {
             <p>This applies to this device only.</p>
           </div>
           <div className="narrow"><div role="radiogroup" aria-label="Appearance">
-            {[['light', 'Light'], ['dark', 'Dark'], ['device', 'Match device']].map(([value, label]) => (
+            {[['light', 'Light'], ['dark', 'Dark'], ['warm', 'Warm'], ['device', 'Match device']].map(([value, label]) => (
               <label className="radio" key={value}>
                 <input type="radio" name="theme" checked={choice === value} onChange={() => setTheme(value)} />
                 {label}

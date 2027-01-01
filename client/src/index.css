@@ -13,6 +13,7 @@
   --border: #d9e0e0;
   --control-border: #7f8e90;
   --text: #172022;
+  --heading: var(--text);
   --muted: #546164;
   --primary: #0f5e63;
   --primary-hover: #0a484c;
@@ -25,6 +26,7 @@
   --sold: #5b4a8a;
   --maintenance: #855000;
   --photo-dim: none;
+  --art: #c9dadd;
   --control: 40px;
   --gutter: 32px;
   --radius: 6px;
@@ -51,6 +53,28 @@
   --maintenance: #edbb6b;
   --photo-dim: brightness(0.72);
 }
+:root[data-theme="warm"] {
+  --bg: #f3e8df;
+  --surface: #e8d1c5;
+  --raised: #e8d1c5;
+  --border: #d0b0a1;
+  --control-border: #876659;
+  --text: #57595b;
+  --heading: #452829;
+  --muted: #57595b;
+  --primary: #452829;
+  --primary-hover: #2e1a1b;
+  --on-primary: #f3e8df;
+  --tint: #d9bbac;
+  /* Darker than in the light theme, to stay readable on the tan cards. */
+  --danger: #9a1e17;
+  --danger-hover: #761510;
+  --available: #17582f;
+  --occupied: #1b4b92;
+  --sold: #524180;
+  --maintenance: #6e4200;
+  --art: #e8d1c5;
+}
 
 /* Sizes that change with the screen. These stay outside @layer: a :root rule
    inside a layer would lose to the tokens above. */
@@ -68,6 +92,7 @@
   --color-border: var(--border);
   --color-control-border: var(--control-border);
   --color-text: var(--text);
+  --color-heading: var(--heading);
   --color-muted: var(--muted);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
@@ -96,6 +121,7 @@ body {
   font: 400 15px/24px "Hanken Grotesk Variable", system-ui, sans-serif;
 }
 h1, h2, h3, p, dl, dd, ul, figure { margin: 0; padding: 0; }
+h1, h2, h3 { color: var(--heading); }
 ul { list-style: none; }
 h1 { font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
 h2 { font-size: 20px; line-height: 28px; font-weight: 600; }
@@ -117,7 +143,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .app { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
 .sidebar { background: var(--surface); border-right: 1px solid var(--border); }
 .sidebar-inner { position: sticky; top: 0; padding: 16px; display: grid; gap: 24px; }
-.brand { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 6px; font-size: 16px; font-weight: 700; color: var(--text); }
+.brand { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 6px; font-size: 16px; font-weight: 700; color: var(--heading); }
 .brand:hover { text-decoration: none; }
 .brand-mark { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 5px; background: var(--primary); color: var(--on-primary); }
 .nav { display: grid; gap: 4px; }
@@ -208,11 +234,12 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; }
 .card a:focus-visible { outline: none; }
 .card-photo { position: relative; height: 184px; background: var(--border); }
 .photo { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; filter: var(--photo-dim); }
+:root[data-theme="warm"] .photo.is-none { filter: sepia(0.5); }
 :root[data-theme="dark"] .photo.is-none { filter: invert(0.86) hue-rotate(180deg); }
 .card-photo .plate { position: absolute; left: 12px; bottom: 12px; }
 .card-body { padding: 16px; display: grid; gap: 2px; min-width: 0; }
 .card-body > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.card h3 a { color: var(--text); }
+.card h3 a { color: var(--heading); }
 .card h3 a::after { content: ""; position: absolute; inset: 0; }
 .card h3 a:hover { text-decoration: none; }
 .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
@@ -270,7 +297,7 @@ td a { color: var(--text); }
 .overview { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 64px; }
 .counts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-content: start; }
 .counts a { display: block; padding-top: 12px; border-top: 2px solid var(--primary); color: var(--text); font-weight: 400; }
-.counts strong { display: block; font-size: 40px; line-height: 48px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.counts strong { display: block; color: var(--heading); font-size: 40px; line-height: 48px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .bars { display: grid; gap: 8px; margin-top: 12px; }
 .bars a { display: grid; grid-template-columns: 104px 1fr 28px; align-items: center; gap: 16px; min-height: 28px; color: var(--text); font-weight: 400; }
 .bars a:hover span:first-child { text-decoration: underline; }
@@ -371,7 +398,7 @@ dialog::backdrop { background: rgb(12 24 25 / 0.6); }
 .login-form form { width: 100%; max-width: 380px; display: grid; gap: 24px; }
 .login-form .brand { padding: 0; font-size: 20px; font-weight: 600; }
 .login-form .brand-mark { width: 40px; height: 40px; }
-.login-art { min-height: 0; background: #c9dadd; }
+.login-art { min-height: 0; background: var(--art); }
 
 /* ---------- Standalone page ---------- */
 .doc { max-width: 1120px; margin: 0 auto; padding: 48px var(--gutter); display: grid; gap: 40px; }

@@ -9,7 +9,7 @@ import { useTheme } from '../context/ThemeContext.jsx';
 
 export default function AppShell({ children }) {
   const { user, isAdmin } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const { theme, other, setTheme } = useTheme();
   const { pathname } = useLocation();
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -52,7 +52,7 @@ export default function AppShell({ children }) {
               <Link className="icon-btn mobile-only" to="/properties" aria-label="Search properties">
                 <Search className="icon" />
               </Link>
-              <button type="button" className="icon-btn" aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+              <button type="button" className="icon-btn" aria-label={`Switch to ${other} mode`} onClick={() => setTheme(other)}>
                 <ThemeIcon className="icon" />
               </button>
               <p className="account-name">

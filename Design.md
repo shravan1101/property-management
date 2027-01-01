@@ -28,6 +28,11 @@ Status colours, always shown with the status name:
 - Sold: light `#5B4A8A`, dark `#BFB0EC`
 - Under Maintenance: light `#855000`, dark `#EDBB6B`
 
+Warm theme, an extra choice in Settings next to Light, Dark and Match device:
+- Headings, buttons and links `#452829`, body and muted text `#57595B`
+- Background `#F3E8DF`, cards and sections `#E8D1C5`
+- Status and danger colours are slightly darker than in light, to stay readable on the cards
+
 ### Type, spacing and shape
 
 - Font: Hanken Grotesk, bundled with the app for offline use
@@ -182,7 +187,7 @@ One page with clear sections:
 
 ### 5.10 Settings: `/settings`
 
-- **Contains:** username, email and role (read-only); appearance (light, dark, match device); change password with current, new and confirm
+- **Contains:** username, email and role (read-only); appearance (light, dark, warm, match device); change password with current, new and confirm
 - **States:** wrong current password, passwords don't match, password changed
 - **API:** `GET /api/auth/me`, `PUT /api/auth/password`
 

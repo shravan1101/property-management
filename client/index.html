@@ -9,8 +9,8 @@
     // Set the saved theme before the first paint, so dark mode doesn't flash white.
     try {
       var choice = localStorage.getItem('theme') || 'device';
-      var dark = choice === 'dark' || (choice === 'device' && matchMedia('(prefers-color-scheme: dark)').matches);
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      if (choice === 'device') choice = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = choice;
     } catch (e) {}
   </script>
 </head>

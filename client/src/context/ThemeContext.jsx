@@ -3,16 +3,24 @@ import { createContext, useContext, useEffect, useState } from 'react';
 const ThemeContext = createContext(null);
 const media = () => window.matchMedia('(prefers-color-scheme: dark)');
 
-function readChoice() {
+function read(key, fallback) {
   try {
-    return localStorage.getItem('theme') || 'device';
+    return localStorage.getItem(key) || fallback;
   } catch {
-    return 'device';
+    return fallback;
+  }
+}
+function save(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Private browsing: the choice lasts for this visit only.
   }
 }
 
 export function ThemeProvider({ children }) {
-  const [choice, setChoice] = useState(readChoice); // light, dark or device
+  const [choice, setChoice] = useState(() => read('theme', 'device')); // light, dark, warm or device
+  const [day, setDay] = useState(() => read('theme-day', 'light')); // what the top bar button returns to from dark
   const [deviceDark, setDeviceDark] = useState(() => media().matches);
   const theme = choice === 'device' ? (deviceDark ? 'dark' : 'light') : choice;
 
@@ -29,14 +37,15 @@ export function ThemeProvider({ children }) {
 
   const setTheme = (next) => {
     setChoice(next);
-    try {
-      localStorage.setItem('theme', next);
-    } catch {
-      // Private browsing: the choice lasts for this visit only.
+    save('theme', next);
+    if (next === 'light' || next === 'warm') {
+      setDay(next);
+      save('theme-day', next);
     }
   };
+  const other = theme === 'dark' ? day : 'dark';
 
-  return <ThemeContext.Provider value={{ choice, theme, setTheme }}>{children}</ThemeContext.Provider>;
+  return <ThemeContext.Provider value={{ choice, theme, other, setTheme }}>{children}</ThemeContext.Provider>;
 }
 
 export const useTheme = () => useContext(ThemeContext);
