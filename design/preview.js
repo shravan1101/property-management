@@ -9,7 +9,7 @@
   };
   const system = matchMedia('(prefers-color-scheme: dark)');
 
-  // Theme: light, dark or device
+  // Theme: light, dark, warm or device
   const applyTheme = (choice) => {
     root.dataset.theme = choice === 'device' ? (system.matches ? 'dark' : 'light') : choice;
   };
