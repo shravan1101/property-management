@@ -1,4 +1,8 @@
-# Property Management
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Property Management
 
 A property records app that runs on one Windows PC and is used by other devices on the same Wi-Fi.
 
@@ -24,7 +28,11 @@ How it fits together:
 - Pages get data only through `client/src/api/index.js`. Property type and status lists are in both `client/src/api/constants.js` and `server/config/constants.js`; change them together.
 - With `npm start`, Express serves the API and the built site (`client/dist`) on port 5000. With `npm run dev`, Vite serves the site on 5173 and passes `/api` to port 5000.
 - Login is a JWT signed with HS256 in an httpOnly cookie, plus a CSRF token sent with every change (`server/middleware/auth.js`). Raising a user's `tokenVersion` signs them out everywhere.
+- `server/server.js` loads the settings and connects to MongoDB; `createApp(config)` in `server/app.js` builds the app without listening, so tests use the same one. Settings are read only in `server/config/env.js` and passed down as `config`.
+- Every API error is a thrown `HttpError` (`server/middleware/errors.js`), sent as `{ message, fields? }`. `parse()` in `server/validation/parse.js` names each field after the last part of its path (`location.city` becomes `city`).
 - Checks that must hold while data changes (last admin, owner with properties, uploads) run inside `oneAtATime` in `server/lib/lock.js`. This relies on there being one server process.
+- Uploads wait in `uploads/tmp` (emptied at every server start), are checked by content, then move to `uploads/properties/PROP-0001/`. If saving the record fails, the new files are removed. Use `storeFiles` and `removeFiles` in `server/lib/media.js`.
+- URLs and the API use the readable property ID (`PROP-0001`), not the MongoDB `_id`. It comes from a counter that only goes up, so IDs are never reused.
 - `toPublic()` on each model decides what the API returns. New fields stay private until added there.
 - A new collection must also be added to `COLLECTIONS` in `server/lib/backup.js`, or it won't be backed up.
 - The security policy in `server/middleware/security.js` blocks anything loaded from another site. It allows the inline theme script in `client/index.html` by a fingerprint read at startup, so restart `npm start` after changing that script and rebuilding.
@@ -39,10 +47,12 @@ Themes:
 - `npm install`: everything
 - `npm run dev`: API on port 5000 and Vite on 5173
 - `npm run build`, then `npm start`: how it runs on the network. Rebuild after client changes.
-- `npm test`, `npm run lint`: tests create and drop their own databases
+- `npm test`, `npm run lint`: tests need MongoDB running, and create and drop their own databases. They cover the server only.
+- One test file: `npm test -- tests/auth.test.js`
+- One test by name: `node --test --test-name-pattern="part of the name" server/tests/auth.test.js` (npm doesn't pass that option on)
 - `npm run backup`, `npm run restore`: records, photos and videos
 
-For the user to run, not Claude: `npm run setup-env`, `npm run create-admin`, `npm run restore` and `npm run firewall` (they change secrets, accounts, real data or Windows settings).
+For the user to run, not Claude: `npm run setup-env`, `npm run create-admin`, `npm run restore`, `npm run try-backend` and `npm run firewall` (they change secrets, accounts, real data or Windows settings).
 
 ## Checking work
 
