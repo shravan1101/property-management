@@ -1,7 +1,8 @@
 import { Eye, EyeOff, TriangleAlert } from 'lucide-react';
-import { useState } from 'react';
-import art from '../assets/house.svg';
+import { useRef, useState } from 'react';
+import Art from '../components/Art.jsx';
 import Brand from '../components/Brand.jsx';
+import Lines from '../components/Lines.jsx';
 import { usePageTitle } from '../components/usePageTitle.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -14,6 +15,7 @@ const PROBLEMS = {
 export default function Login() {
   usePageTitle('Log in');
   const { login } = useAuth();
+  const box = useRef(null);
   const [form, setForm] = useState({ name: '', password: '' });
   const [missing, setMissing] = useState({});
   const [problem, setProblem] = useState(null);
@@ -43,9 +45,10 @@ export default function Login() {
   return (
     <main className="login">
       <div className="login-form">
-        <form noValidate onSubmit={submit}>
-          <h1 className="sr-only">Log in</h1>
+        <Lines kind="login" around={box} />
+        <form ref={box} noValidate onSubmit={submit}>
           <Brand to="/login" />
+          <h1>Log in to your property records</h1>
           {problem && (
             <div className="alert" role="alert">
               <TriangleAlert className="icon" />
@@ -75,7 +78,12 @@ export default function Login() {
           <p className="muted">Need an account? Ask your administrator.</p>
         </form>
       </div>
-      <div className="login-art"><img className="photo" src={art} alt="" /></div>
+      <div className="login-art">
+        <svg className="curves" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true">
+          <path vectorEffect="non-scaling-stroke" d="M0 90C260 120 420 260 470 420M800 40C700 90 590 210 560 420" />
+        </svg>
+        <Art name="login" />
+      </div>
     </main>
   );
 }

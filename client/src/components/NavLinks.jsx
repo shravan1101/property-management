@@ -6,7 +6,7 @@ const ITEMS = [
   { label: 'Dashboard', to: '/', icon: House },
   { label: 'All Properties', to: '/properties', icon: Building2 },
   { label: 'Property Owners', to: '/owners', icon: User },
-  { label: 'Add Property', to: '/properties/new', icon: Plus, admin: true },
+  { label: 'Add Property', to: '/properties/new', icon: Plus, admin: true, className: 'nav-add' },
   { label: 'Manage Users', to: '/users', icon: Users, admin: true },
   { label: 'Settings', to: '/settings', icon: SlidersHorizontal },
 ];
@@ -32,8 +32,8 @@ export default function NavLinks({ onNavigate }) {
   return (
     <>
       <nav className="nav" aria-label="Main">
-        {ITEMS.filter((item) => isAdmin || !item.admin).map(({ label, to, icon: Icon }) => (
-          <Link key={to} to={to} title={label} aria-current={active === to ? 'page' : undefined} onClick={onNavigate}>
+        {ITEMS.filter((item) => isAdmin || !item.admin).map(({ label, to, icon: Icon, className }) => (
+          <Link key={to} className={className} to={to} title={label} aria-current={active === to ? 'page' : undefined} onClick={onNavigate}>
             <Icon className="icon" />
             <span className="text">{label}</span>
           </Link>

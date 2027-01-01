@@ -1,11 +1,23 @@
-import { Menu, Moon, Search, Sun, X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { ArrowUpRight, Menu, Moon, Plus, Search, Sun, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router';
 import Brand from '../components/Brand.jsx';
 import { isOutside } from '../components/isOutside.js';
+import Lines from '../components/Lines.jsx';
 import NavLinks from '../components/NavLinks.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
+
+// Takes the place of the Add Property menu link when the menu has room for it.
+function AddBox({ current }) {
+  return (
+    <div className="nav-box">
+      <Plus className="icon" />
+      <p>Got a new property?</p>
+      <Link className="btn" to="/properties/new" aria-current={current ? 'page' : undefined}>Add property<ArrowUpRight className="icon" /></Link>
+    </div>
+  );
+}
 
 export default function AppShell({ children }) {
   const { user, isAdmin } = useAuth();
@@ -14,6 +26,8 @@ export default function AppShell({ children }) {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const menu = useRef(null);
+  // The dashboard's welcome panel reaches the top bar, so the lines can run behind it.
+  const [panel, setPanel] = useState(false);
   const query = pathname === '/properties' ? (params.get('q') ?? '') : '';
   const closeMenu = () => menu.current?.close();
   const ThemeIcon = theme === 'dark' ? Sun : Moon;
@@ -36,9 +50,12 @@ export default function AppShell({ children }) {
           <div className="sidebar-inner">
             <Brand />
             <NavLinks />
+            <Lines kind="side" shore="top" />
+            {isAdmin && <AddBox current={pathname === '/properties/new'} />}
           </div>
         </aside>
         <div className="main">
+          <Lines kind="top" shore={panel ? undefined : 'bottom'} />
           <header className="topbar">
             <button type="button" className="icon-btn mobile-only" aria-label="Open menu" onClick={() => menu.current.showModal()}>
               <Menu className="icon" />
@@ -62,7 +79,7 @@ export default function AppShell({ children }) {
             </div>
           </header>
           <main className="content" id="content">
-            {children ?? <Outlet />}
+            {children ?? <Outlet context={setPanel} />}
           </main>
         </div>
       </div>
