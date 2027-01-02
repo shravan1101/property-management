@@ -42,6 +42,11 @@ test('the demo fills its own database, and only that one', async () => {
     assert.deepEqual(filters.statuses, ['On hold', 'Reserved']);
     for (const count of Object.values((await get('/api/dashboard')).byStatus)) assert.ok(count > 0);
 
+    // What Open-the-Demo.md suggests trying finds something.
+    for (const query of ['q=house%20mapusa', 'q=villa', 'q=46%20L', 'minPrice=50L&maxPrice=1.5cr']) {
+      assert.ok((await get(`/api/properties?${query}`)).total > 0, query);
+    }
+
     // Every picture and the video can be opened, and one owner can be deleted.
     for (const { propertyId, media } of (await get('/api/properties?limit=100')).items) {
       for (const { url, kind } of media) assert.equal((await admin.get(url)).status, 200, `${propertyId} ${kind}`);
@@ -60,7 +65,8 @@ test('the demo fills its own database, and only that one', async () => {
     assert.equal(await Property.countDocuments(), 40);
     await mongoose.connection.dropDatabase();
     await disconnectDatabase();
-    await connectDatabase(`mongodb://127.0.0.1:27017/property_management_test_${process.pid}_keep`);
+    // Without these, Mongoose makes its collections again after the clean-up below.
+    await mongoose.connect(`mongodb://127.0.0.1:27017/property_management_test_${process.pid}_keep`, { autoCreate: false, autoIndex: false });
     await Property.collection.insertOne({ propertyId: 'KEEP' });
     await assert.rejects(fillDemo(config), /not the demo database/);
     assert.equal(await Property.countDocuments(), 1);

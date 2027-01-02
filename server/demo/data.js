@@ -86,7 +86,7 @@ const list = [
   [38, 'Paddy Field, Saligao', 'Land', 'Available', 10, 'Saligao', '', null, plot(1.2, 'acres'), ['land-2.webp'], 'The price has not been agreed.'],
   [33, 'Calangute Sunset Penthouse', 'Apartment', 'Available', 6, 'Calangute', 'Gaurawaddo', 3.1 * CRORE, home(3, 3, 2, 198, 2021, 2), ['apartment-3.webp', 'interior-1.webp', 'tour.mp4'], 'Top floor with a roof terrace. Has a video tour.'],
   [28, 'Old Bakery, Margao', 'Commercial', 'Reserved', 4, 'Margao', 'Old Market', null, shop(760, 1), ['shop-1.webp'], 'Reserved, and the price is private.'],
-  [24, 'Colva Beach Road House', 'House', 'Occupied', 13, 'Colva', 'Ward 3', 1.15 * CRORE, home(3, 2, 2, 145, 2000), ['house-4.webp', 'garden-1.webp'], 'Let until the end of the season.'],
+  [24, 'Feira Alta Garden House', 'House', 'Occupied', 13, 'Mapusa', 'Feira Alta', 1.15 * CRORE, home(3, 2, 2, 145, 2000), ['house-4.webp', 'garden-1.webp'], 'Let until the end of the year.'],
   [19, 'Baina Harbour Flat 20', 'Apartment', 'Under Maintenance', 5, 'Vasco da Gama', 'Baina', 43 * LAKH, home(2, 1, 1, 70, 1999), [], 'Being repainted, so there are no photos.'],
   [15, 'Savoi Verem Orchard', 'Land', 'Available', 7, 'Ponda', 'Savoi Verem', 1.05 * CRORE, plot(2.5, 'acres'), ['land-1.webp', 'garden-2.webp'], 'Cashew and mango trees.'],
   [11, 'Miramar Sea Breeze, Flat 9', 'Apartment', 'Available', 1, 'Panaji', 'Miramar', 1.02 * CRORE, home(3, 2, 1, 110, 2009), ['apartment-1.webp', 'interior-2.jpg'], 'Top floor, with the better view.'],
