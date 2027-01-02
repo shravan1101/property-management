@@ -1,6 +1,6 @@
 import { oneAtATime } from '../lib/lock.js';
 import { removePropertyFolder } from '../lib/media.js';
-import { dashboard, filterOptions, findProperty, listProperties } from '../lib/properties.js';
+import { dashboard, filterOptions, findProperty, listProperties, typeName } from '../lib/properties.js';
 import { HttpError, CHECK_FIELDS } from '../middleware/errors.js';
 import { nextPropertyId } from '../models/Counter.js';
 import { Owner } from '../models/Owner.js';
@@ -14,11 +14,11 @@ export const getFilters = async (req, res) => res.json(await filterOptions());
 export const getProperty = async (req, res) => res.json((await findProperty(req.params.propertyId)).toPublic());
 
 // Returns what to save, once the owner is known to exist.
-async function details(body) {
+async function details(body, ownId) {
   const { ownerId, ...data } = parse(propertySchema, body);
   const owner = await Owner.findById(ownerId);
   if (!owner) throw new HttpError(400, CHECK_FIELDS, { ownerId: 'Choose an owner.' });
-  return { ...data, owner };
+  return { ...data, owner, propertyType: await typeName(data.propertyType, ownId) };
 }
 
 export async function createProperty(req, res) {
@@ -32,7 +32,7 @@ export async function createProperty(req, res) {
 export async function updateProperty(req, res) {
   const property = await oneAtATime(async () => {
     const found = await findProperty(req.params.propertyId);
-    found.set(await details(req.body));
+    found.set(await details(req.body, found._id));
     return found.save();
   });
   res.json(property.toPublic());

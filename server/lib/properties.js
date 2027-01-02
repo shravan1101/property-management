@@ -1,4 +1,4 @@
-import { STATUSES } from '../config/constants.js';
+import { STATUSES, TYPES } from '../config/constants.js';
 import { HttpError } from '../middleware/errors.js';
 import { Owner } from '../models/Owner.js';
 import { Property } from '../models/Property.js';
@@ -15,6 +15,15 @@ export async function findProperty(propertyId) {
   const property = await Property.findOne({ propertyId: String(propertyId) }).populate('owner', OWNER_FIELDS);
   if (!property) throw new HttpError(404, 'Property not found.');
   return property;
+}
+
+// One spelling for each type: "house" is House, and "villa" joins an existing "Villa".
+// The property being saved is left out, so its own capitals can be corrected.
+export async function typeName(typed, ownId) {
+  const name = typed.replace(/\s+/g, ' ');
+  const same = (other) => other.toLowerCase() === name.toLowerCase();
+  const used = () => Property.distinct('propertyType', ownId ? { _id: { $ne: ownId } } : {});
+  return TYPES.find(same) ?? (await used()).find(same) ?? name;
 }
 
 // Every filter given must match.
@@ -52,7 +61,9 @@ export async function filterOptions() {
   const places = await Property.aggregate([{ $group: { _id: { city: '$location.city', area: '$location.area' } } }]);
   const byName = (a, b) => a.localeCompare(b);
   const owners = await Owner.find().select('ownerName').sort({ ownerName: 1 }).collation({ locale: 'en' });
+  const types = await Property.distinct('propertyType');
   return {
+    types: types.filter((type) => !TYPES.includes(type)).sort(byName), // custom ones in use
     cities: [...new Set(places.map((p) => p._id.city))].sort(byName),
     areas: places.map((p) => p._id).filter((p) => p.area).sort((a, b) => byName(a.area, b.area)),
     owners: owners.map(({ id, ownerName }) => ({ id, ownerName })),

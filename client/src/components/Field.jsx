@@ -1,5 +1,5 @@
-import { ChevronDown } from 'lucide-react';
 import { useId } from 'react';
+import Select from './Select.jsx';
 
 export function TextField({ label, error, icon: Icon, ...input }) {
   const id = useId();
@@ -26,22 +26,16 @@ export function TextAreaField({ label, error, ...area }) {
   );
 }
 
-export function Select({ children, ...select }) {
-  return (
-    <span className="with-icon trail">
-      <ChevronDown className="icon" />
-      <select className="input" {...select}>{children}</select>
-    </span>
-  );
-}
+export { Select };
 
 export function SelectField({ label, error, ...select }) {
   const id = useId();
   return (
     <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <Select id={id} aria-invalid={error ? 'true' : undefined} {...select} />
-      {error && <p className="error">{error}</p>}
+      {/* A click on the label moves to the box without opening it, as with a <select>. */}
+      <label htmlFor={id} onClick={(event) => { event.preventDefault(); document.getElementById(id).focus(); }}>{label}</label>
+      <Select id={id} aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `${id}-error` : undefined} {...select} />
+      {error && <p className="error" id={`${id}-error`}>{error}</p>}
     </div>
   );
 }

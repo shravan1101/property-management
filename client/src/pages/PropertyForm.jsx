@@ -1,7 +1,7 @@
 import { ChevronLeft, Image, Plus, RefreshCw, Trash2, TriangleAlert, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useBlocker, useNavigate } from 'react-router';
-import { api, STATUSES, TYPES } from '../api/index.js';
+import { api, MAX_TYPE, STATUSES, TYPES } from '../api/index.js';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import Dialog from '../components/Dialog.jsx';
 import { SelectField, TextAreaField, TextField } from '../components/Field.jsx';
@@ -19,12 +19,17 @@ const NUMBERS = ['size', 'bedrooms', 'bathrooms', 'floors', 'parking', 'yearBuil
 const NOT_FOR_LAND = ['bedrooms', 'bathrooms', 'floors'];
 const UNITS = ['sq m', 'sq ft', 'acres', 'hectares'];
 const OFFLINE = 'Couldn’t save. Check the connection and try again.';
+const CUSTOM = 'Custom'; // the menu entry that opens a box for another type
+
+const typeOf = (values) => (values.propertyType === CUSTOM ? values.customType.trim() : values.propertyType);
+const isLand = (values) => typeOf(values).toLowerCase() === 'land';
 
 function startingValues(property) {
   const specs = property?.specifications ?? {};
   return {
     propertyName: property?.propertyName ?? '',
     propertyType: property?.propertyType ?? '',
+    customType: '',
     status: property?.status ?? 'Available',
     description: property?.description ?? '',
     city: property?.location.city ?? '',
@@ -41,12 +46,13 @@ function check(values, owner) {
   const need = (key, message) => { if (!String(values[key]).trim()) errors[key] = message; };
   need('propertyName', 'Enter a name.');
   need('propertyType', 'Choose a type.');
+  if (values.propertyType === CUSTOM) need('customType', 'Enter the type.');
   need('city', 'Enter the city.');
   need('address', 'Enter the complete address.');
   if (!owner) errors.ownerId = 'Choose an owner.';
   for (const key of NUMBERS) {
     const raw = String(values[key]).trim().replace(/,/g, '');
-    if (values.propertyType === 'Land' && NOT_FOR_LAND.includes(key)) continue;
+    if (isLand(values) && NOT_FOR_LAND.includes(key)) continue;
     if (raw && !(Number(raw) >= 0)) errors[key] = 'Use a number, or leave it empty.';
   }
   const year = Number(values.yearBuilt);
@@ -57,11 +63,11 @@ function check(values, owner) {
 function payload(values, owner) {
   const number = (key) => {
     const raw = String(values[key]).trim().replace(/,/g, '');
-    return raw === '' || (values.propertyType === 'Land' && NOT_FOR_LAND.includes(key)) ? null : Number(raw);
+    return raw === '' || (isLand(values) && NOT_FOR_LAND.includes(key)) ? null : Number(raw);
   };
   return {
     propertyName: values.propertyName,
-    propertyType: values.propertyType,
+    propertyType: typeOf(values),
     status: values.status,
     ownerId: owner.id,
     location: { city: values.city, area: values.area },
@@ -111,6 +117,11 @@ function PropertyForm({ property }) {
   const form = useRef(null);
   const nextRow = useRef(values.extra.length);
   const done = useRef(false); // set just before leaving on purpose
+
+  // Types offered: the usual ones, custom ones already in use, and this property's own.
+  const used = useRequest(() => api.propertyFilters()).data?.types ?? [];
+  const types = [...new Set([...TYPES, ...used.filter((t) => t !== 'Other'), // Other left the list
+    ...(property ? [property.propertyType] : [])])];
 
   const dirty = snapshot(values, owner, items, coverKey) !== initial || removed.length > 0;
   const blocker = useBlocker(({ currentLocation, nextLocation }) => !done.current && dirty && currentLocation.pathname !== nextLocation.pathname);
@@ -193,7 +204,11 @@ function PropertyForm({ property }) {
       toast(editing ? 'Property saved' : `${id} added`);
       leave(`/properties/${id}`);
     } catch (error) {
-      if (error.fields) refuse(error.fields);
+      if (error.fields) {
+        // The server's message about a typed type belongs under the box it was typed in.
+        const { propertyType, ...others } = error.fields;
+        refuse(values.propertyType === CUSTOM && propertyType ? { ...others, customType: propertyType } : error.fields);
+      }
       toast(error.status ? error.message : OFFLINE, { error: true });
       setBusy(false);
     }
@@ -210,7 +225,7 @@ function PropertyForm({ property }) {
     }
   };
 
-  const land = values.propertyType === 'Land';
+  const land = isLand(values);
   const back = editing ? `/properties/${property.propertyId}` : '/properties';
 
   return (
@@ -237,8 +252,9 @@ function PropertyForm({ property }) {
             <TextField label="Property name (required)" placeholder="For example, Lake View House" {...bind('propertyName')} />
             <div className="half">
               <SelectField label="Type (required)" {...bind('propertyType')}>
-                <option value="">Choose a type</option>
-                {TYPES.map((t) => <option key={t}>{t}</option>)}
+                <option value="" hidden>Choose a type</option>
+                {types.map((t) => <option key={t}>{t}</option>)}
+                <option>{CUSTOM}</option>
               </SelectField>
             </div>
             <div className="half">
@@ -246,6 +262,11 @@ function PropertyForm({ property }) {
                 {STATUSES.map((s) => <option key={s}>{s}</option>)}
               </SelectField>
             </div>
+            {values.propertyType === CUSTOM && (
+              <div className="half">
+                <TextField label="Custom type (required)" placeholder="For example, Villa" maxLength={MAX_TYPE} autoFocus {...bind('customType')} />
+              </div>
+            )}
             <TextAreaField label="Description" placeholder="Condition, access and anything worth knowing" {...bind('description')} />
           </div>
         </Section>

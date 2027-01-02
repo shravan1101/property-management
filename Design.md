@@ -155,7 +155,7 @@ Route rules
 ### 5.5 Add Property: `/properties/new` (admin)
 
 One page with clear sections:
-1. **Basics:** name, type, status, description. A note says the ID is created on saving.
+1. **Basics:** name, type, status, description. A note says the ID is created on saving. Type lists House, Apartment, Land, Commercial, custom types already in use, then Custom, which opens a box for a new one (up to 40 characters).
 2. **Location:** city, area, complete address
 3. **Owner:** searchable list, plus Add new owner, which opens the owner form without losing entered data
 4. **Specifications:** size and unit, bedrooms, bathrooms, floors, parking, year built, custom label/value rows. Land hides bedrooms, bathrooms and floors.
@@ -224,6 +224,7 @@ On mobile, forms open full screen.
 
 - Button: primary, secondary, quiet, danger; normal, hover, focus, disabled, loading
 - Text input, text area, select, searchable select, password input; normal, focus, error, disabled
+- Select opens the app's own menu, never the browser's: theme colours, square corners, a tick on the current choice, opening upwards when there is no room below
 - Status badge (4 statuses), filter chip, pagination, card/table switch
 - Property card: with photo, without photo, loading
 - Table row, picture card, location bar, upload tile (uploading, done, failed)

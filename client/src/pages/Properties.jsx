@@ -41,7 +41,7 @@ function FilterSelects({ values, options, onChange }) {
       {select('city', 'City', 'All cities', same(options.cities))}
       {select('area', 'Area', 'All areas', same(areas.map((a) => a.area)))}
       {select('owner', 'Owner', 'All owners', options.owners.map((o) => [o.id, o.ownerName]))}
-      {select('type', 'Type', 'All types', same(TYPES))}
+      {select('type', 'Type', 'All types', same([...new Set([...TYPES, ...options.types, ...(values.type ? [values.type] : [])])]))}
       {select('status', 'Status', 'All statuses', same(STATUSES))}
     </>
   );
@@ -117,7 +117,7 @@ export default function Properties() {
   const query = { ...values, sort, order, page, limit: PAGE_SIZE };
 
   const list = useRequest(() => api.properties(query), JSON.stringify(query));
-  const options = useRequest(() => api.propertyFilters()).data ?? { cities: [], areas: [], owners: [] };
+  const options = useRequest(() => api.propertyFilters()).data ?? { types: [], cities: [], areas: [], owners: [] };
 
   // Writes changes to the URL. Anything other than paging goes back to page 1.
   const search = params.toString();

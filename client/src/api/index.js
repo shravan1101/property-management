@@ -2,7 +2,7 @@
 import { ApiError } from './errors.js';
 
 export { ApiError } from './errors.js';
-export { STATUSES, TYPES } from './constants.js';
+export { MAX_TYPE, STATUSES, TYPES } from './constants.js';
 
 let onSignedOut = () => {};
 export function setSignedOutHandler(handler) {

@@ -99,6 +99,31 @@ test('editing keeps the ID, and a deleted ID is not reused', async () => {
   assert.equal((await admin.post('/api/properties').send(details())).body.propertyId, 'PROP-0004');
 });
 
+test('a custom type is saved, tidied and can be filtered', async () => {
+  const add = async (propertyType) => (await admin.post('/api/properties').send(details({ propertyName: 'Typed', propertyType }))).body;
+  const first = await add('  Farm   house ');
+  assert.equal(first.propertyType, 'Farm house');
+  assert.equal((await add('FARM HOUSE')).propertyType, 'Farm house');
+  assert.equal((await add('apartment')).propertyType, 'Apartment');
+  assert.deepEqual((await user.get('/api/properties/filters')).body.types, ['Farm house']);
+  assert.equal((await user.get('/api/properties?type=Farm%20house')).body.total, 2);
+
+  const edited = await admin.put(`/api/properties/${first.propertyId}`).send(details({ propertyType: 'Villa' }));
+  assert.equal(edited.body.propertyType, 'Villa');
+
+  for (const [propertyType, message] of [['   ', 'Choose a type.'], ['x'.repeat(41), 'Use at most 40 characters.'], ['custom', 'Enter the type.'], [['House'], 'Choose a type.']]) {
+    const refused = await admin.post('/api/properties').send(details({ propertyType }));
+    assert.equal(refused.status, 400);
+    assert.equal(refused.body.fields.propertyType, message);
+  }
+  assert.equal((await user.post('/api/properties').send(details({ propertyType: 'Barn' }))).status, 403);
+});
+
+test('a type saved before it left the list can still be edited', async () => {
+  const saved = await admin.put('/api/properties/PROP-0001').send(details({ propertyName: 'beta Villa', propertyType: 'Other' }));
+  assert.equal(saved.body.propertyType, 'Other');
+});
+
 test('regular users can read but not change', async () => {
   assert.equal((await user.post('/api/properties').send(details())).status, 403);
   assert.equal((await user.put('/api/properties/PROP-0001').send(details())).status, 403);

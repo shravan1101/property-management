@@ -8,7 +8,7 @@ A MERN app that runs on one Windows PC and is used by other devices on the same 
 - Two roles: `admin` (full control) and `user` (read-only). No public sign-up.
 - Regular users see all property statuses, plus owners in read-only form.
 - Statuses: Available, Occupied, Sold, Under Maintenance.
-- Types: House, Apartment, Land, Commercial, Other.
+- Types: House, Apartment, Land, Commercial, or a custom type of up to 40 characters.
 - Images: JPG, PNG, WebP, up to 10 MB each. Videos: MP4, WebM, up to 500 MB each.
 - Property IDs are generated (`PROP-0001`), never change, and are never reused. They are used in URLs and folder names.
 
