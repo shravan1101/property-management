@@ -88,7 +88,7 @@ Route rules
 - **Sidebar:** app name, Dashboard `/`, All Properties `/properties`, Property Owners `/owners`, Add Property `/properties/new` (admin), Manage Users `/users` (admin), Settings `/settings`, Logout
 - **Add property box:** for admins, at the bottom of the sidebar on large screens, in place of the Add Property link
 - **Top bar:** property search, light/dark switch, username and role
-- Search opens `/properties?q=...`
+- Search opens `/properties?q=...`. On All Properties the results follow what is typed.
 - Logout ends the session and opens `/login`. It is an action, not a page.
 - Regular users don't see admin items at all; they are not shown disabled.
 
@@ -123,14 +123,14 @@ Route rules
 ### 5.3 All Properties: `/properties`
 
 - **Contains:**
-  - Search by name, ID, address or owner
-  - Filters: city, area, owner, type, status
+  - Search by name, ID, place, address, type, status, description, owner or price. Every word must match something.
+  - Filters: city, area, owner, type, status, min and max price. Price boxes apply on leaving them or pressing Enter.
   - Active filters as removable chips, and Clear filters
-  - Sort: date added, name, location, each in both directions
+  - Sort: date added, name, location, price, each in both directions. Properties without a price come last.
   - Result count, card/table switch, pagination
   - Add Property (admin)
-- **Card:** main image, name, ID, location, owner, type, status
-- **Table:** small image, name and ID, location, owner, type, status, date added, actions (admin)
+- **Card:** main image, name, ID, location, owner, price (or "Price not set"), type, status
+- **Table:** small image, name and ID, location, owner, type, status, price, date added, actions (admin)
 - **Goes to:** card or row `/properties/:id`; Add `/properties/new`; Edit `/properties/:id/edit`; Delete opens the confirmation
 - **Mobile:** cards only, with filters in a bottom sheet
 - **States:** loading, no properties yet, no matches with Clear filters, failed to load, property without a photo
@@ -139,7 +139,7 @@ Route rules
 ### 5.4 Property Detail: `/properties/:id`
 
 - **Contains:**
-  - Back link, name, ID, status, type
+  - Back link, name, price, ID, status, type
   - Gallery: large image with thumbnails
   - Videos: player with seeking
   - City, area and complete address
@@ -155,7 +155,7 @@ Route rules
 ### 5.5 Add Property: `/properties/new` (admin)
 
 One page with clear sections:
-1. **Basics:** name, type, status, description. A note says the ID is created on saving. Status lists the four statuses, custom ones in use, then Custom, which works like the one for type. Type lists House, Apartment, Land, Commercial, custom types already in use, then Custom, which opens a box for a new one (up to 40 characters).
+1. **Basics:** name, type, status, price, description. Price is optional, in rupees; "45 L", "1.2 cr" and "1 cr 20 L" are accepted and written out with Indian commas. A note says the ID is created on saving. Status lists the four statuses, custom ones in use, then Custom, which works like the one for type. Type lists House, Apartment, Land, Commercial, custom types already in use, then Custom, which opens a box for a new one (up to 40 characters).
 2. **Location:** city, area, complete address
 3. **Owner:** searchable list, plus Add new owner, which opens the owner form without losing entered data
 4. **Specifications:** size and unit, bedrooms, bathrooms, floors, parking, year built, custom label/value rows. Land hides bedrooms, bathrooms and floors.

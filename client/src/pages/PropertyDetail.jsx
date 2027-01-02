@@ -6,7 +6,7 @@ import { coverOf } from '../api/media.js';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import MediaViewer from '../components/MediaViewer.jsx';
 import Message from '../components/Message.jsx';
-import { IdPlate, lossText, placeOf, StatusBadge } from '../components/Property.jsx';
+import { IdPlate, lossText, placeOf, Price, StatusBadge } from '../components/Property.jsx';
 import { usePageTitle } from '../components/usePageTitle.js';
 import { useRequest } from '../components/useRequest.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -167,6 +167,7 @@ export default function PropertyDetail({ id }) {
         <div className="page-head">
           <div>
             <h1>{property.propertyName}</h1>
+            <Price price={property.price} large />
             <div className="prop-meta">
               <IdPlate id={property.propertyId} />
               <StatusBadge status={property.status} />

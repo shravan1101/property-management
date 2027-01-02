@@ -2,13 +2,16 @@ import { STATUSES, TYPES } from '../config/constants.js';
 import { HttpError } from '../middleware/errors.js';
 import { Owner } from '../models/Owner.js';
 import { Property } from '../models/Property.js';
+import { priceOf } from './price.js';
 import { contains, isId, pageOf, word } from './query.js';
 
 const SORTS = {
   createdAt: ['createdAt'],
   name: ['propertyName'],
   location: ['location.city', 'location.area'],
+  price: ['price'],
 };
+const SEARCHED = ['propertyName', 'propertyId', 'address', 'location.city', 'location.area', 'propertyType', 'status', 'description'];
 const OWNER_FIELDS = 'ownerName phone email';
 
 export async function findProperty(propertyId) {
@@ -31,6 +34,26 @@ export async function oneSpelling(field, typed, ownId) {
 // The custom types or statuses in use, in name order.
 const customOnly = (values, usual) => values.filter((value) => !usual.includes(value)).sort((a, b) => a.localeCompare(b));
 
+// Every word must be found somewhere, so "house mapusa" finds houses in Mapusa.
+// A price finds the properties at exactly that price.
+async function searchFor(q) {
+  const words = q
+    .replace(/(\d)\s+(?=(?:thousand|k|lakhs?|lacs?|l|crores?|crs?)\b)/gi, '$1') // "20 L" is one word
+    .split(/\s+/)
+    .map((w) => w.replace(/,+$/, ''))
+    .filter(Boolean)
+    .slice(0, 10);
+  const each = await Promise.all(words.map(async (w) => {
+    const match = contains(w);
+    const owners = await Owner.find({ ownerName: match }).distinct('_id');
+    const price = priceOf(w);
+    return { $or: [...SEARCHED.map((field) => ({ [field]: match })), { owner: { $in: owners } }, ...(price === null ? [] : [{ price }])] };
+  }));
+  const price = priceOf(q); // "1 cr 20 L" is one price in two parts
+  const all = each.length ? { $and: each } : {};
+  return price === null ? all : { $or: [{ price }, all] };
+}
+
 // Every filter given must match.
 async function filterFrom(query) {
   const filter = {};
@@ -40,12 +63,22 @@ async function filterFrom(query) {
   if (type) filter.propertyType = type;
   if (status) filter.status = status;
   if (owner) filter.owner = isId(owner) ? owner : null; // null matches nothing
-  if (q) {
-    const match = contains(q);
-    const owners = await Owner.find({ ownerName: match }).distinct('_id');
-    filter.$or = [{ propertyName: match }, { propertyId: match }, { address: match }, { owner: { $in: owners } }];
-  }
-  return filter;
+  // A property without a price is in no price range.
+  const [min, max] = ['minPrice', 'maxPrice'].map((key) => priceOf(word(query[key])));
+  if (min !== null || max !== null) filter.price = { ...(min !== null && { $gte: min }), ...(max !== null && { $lte: max }) };
+  return q ? { ...filter, ...(await searchFor(q)) } : filter;
+}
+
+// A plain sort would put properties without a price first when going up.
+async function byPrice(filter, direction, skip, limit) {
+  const rows = await Property.aggregate([
+    { $match: Property.find(filter).cast() },
+    { $addFields: { unpriced: { $eq: [{ $ifNull: ['$price', null] }, null] } } },
+    { $sort: { unpriced: 1, price: direction, _id: direction } },
+    { $skip: skip },
+    { $limit: limit },
+  ]);
+  return Property.populate(rows.map((row) => Property.hydrate(row)), { path: 'owner', select: OWNER_FIELDS });
 }
 
 export async function listProperties(query, size = 24) {
@@ -58,7 +91,9 @@ export async function listProperties(query, size = 24) {
   const direction = order === 'desc' ? -1 : 1;
   const by = Object.fromEntries([...SORTS[sort], '_id'].map((key) => [key, direction]));
 
-  const items = await Property.find(filter).sort(by).collation({ locale: 'en' }).skip(skip).limit(limit).populate('owner', OWNER_FIELDS);
+  const items = sort === 'price'
+    ? await byPrice(filter, direction, skip, limit)
+    : await Property.find(filter).sort(by).collation({ locale: 'en' }).skip(skip).limit(limit).populate('owner', OWNER_FIELDS);
   return { items: items.map((p) => p.toPublic()), total, page, pages };
 }
 

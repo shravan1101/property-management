@@ -5,7 +5,7 @@ import { api } from '../api/index.js';
 import Art from '../components/Art.jsx';
 import LoadError from '../components/LoadError.jsx';
 import Message from '../components/Message.jsx';
-import { placeOf, StatusBadge, statusClass } from '../components/Property.jsx';
+import { placeOf, Price, StatusBadge, statusClass } from '../components/Property.jsx';
 import { usePageTitle } from '../components/usePageTitle.js';
 import { useRequest } from '../components/useRequest.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -105,6 +105,7 @@ function Recent({ properties }) {
           <li key={p.propertyId}>
             <h3><Link to={`/properties/${p.propertyId}`}>{p.propertyName}</Link></h3>
             <p className="small muted">{placeOf(p)}</p>
+            <Price price={p.price} />
             <div className="card-foot">
               <span className="small num">{p.propertyId}</span>
               <StatusBadge status={p.status} />

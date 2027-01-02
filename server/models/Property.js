@@ -23,6 +23,7 @@ const schema = new mongoose.Schema(
     status: text(MAX_CUSTOM, true),
     location: { city: text(80, true), area: text(80) },
     address: text(500, true),
+    price: amount, // rupees; null until someone sets it
     description: text(5000),
     specifications: {
       size: amount,
@@ -49,7 +50,7 @@ schema.index({ createdAt: -1 });
 
 // The owner must be populated. File names and paths stay on the server.
 schema.methods.toPublic = function toPublic() {
-  const { propertyId, propertyName, propertyType, status, address, description, createdAt, updatedAt } = this;
+  const { propertyId, propertyName, propertyType, status, address, price, description, createdAt, updatedAt } = this;
   const { location, specifications } = this.toObject();
   const owner = this.owner && { id: this.owner.id, ownerName: this.owner.ownerName, phone: this.owner.phone, email: this.owner.email };
   return {
@@ -60,6 +61,7 @@ schema.methods.toPublic = function toPublic() {
     status,
     location,
     address,
+    price,
     description,
     specifications,
     media: this.media.map(({ id, kind, originalName, mimeType, size, uploadedAt }) => ({

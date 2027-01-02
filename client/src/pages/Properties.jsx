@@ -1,10 +1,10 @@
 import { Building2, LayoutGrid, List, ListFilter, Pencil, Plus, RefreshCw, Search, Trash2, TriangleAlert, X } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { api, STATUSES, TYPES } from '../api/index.js';
+import { api, formatPrice, priceOf, STATUSES, tidyPrice, TYPES } from '../api/index.js';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import Dialog from '../components/Dialog.jsx';
-import { Select, SelectField } from '../components/Field.jsx';
+import { PRICE_HELP, PriceField, Select, SelectField } from '../components/Field.jsx';
 import Message from '../components/Message.jsx';
 import Pagination from '../components/Pagination.jsx';
 import { CardSkeletons, lossText, Photo, placeOf, PropertyCard, StatusBadge } from '../components/Property.jsx';
@@ -17,8 +17,8 @@ import { useToast } from '../context/ToastContext.jsx';
 const PAGE_SIZE = 12;
 // The usual choices, the custom ones in use, and whatever the address asks for.
 const choicesFor = (usual, custom, current) => [...new Set([...usual, ...custom, ...(current ? [current] : [])])];
-const FILTERS = ['q', 'city', 'area', 'owner', 'type', 'status'];
-const LABELS = { q: 'Search', city: 'City', area: 'Area', owner: 'Owner', type: 'Type', status: 'Status' };
+const FILTERS = ['q', 'city', 'area', 'owner', 'type', 'status', 'minPrice', 'maxPrice'];
+const LABELS = { q: 'Search', city: 'City', area: 'Area', owner: 'Owner', type: 'Type', status: 'Status', minPrice: 'Min price', maxPrice: 'Max price' };
 const SORTS = [
   ['createdAt-desc', 'Date added, newest'],
   ['createdAt-asc', 'Date added, oldest'],
@@ -26,10 +26,32 @@ const SORTS = [
   ['name-desc', 'Name, Z to A'],
   ['location-asc', 'Location, A to Z'],
   ['location-desc', 'Location, Z to A'],
+  ['price-asc', 'Price, low to high'],
+  ['price-desc', 'Price, high to low'],
 ];
 const shortDate = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
-function FilterSelects({ values, options, onChange }) {
+// One end of the price range. It applies when you leave the box or press Enter,
+// so a half-typed "20 L" isn't searched for as 20.
+function PriceFilter({ label, placeholder, value, onChange }) {
+  const [typed, setTyped] = useState(() => tidyPrice(value));
+  const [seen, setSeen] = useState(value);
+  const [wrong, setWrong] = useState(false);
+  // Follow the value when it changes elsewhere: a chip, Back.
+  if (value !== seen) {
+    setSeen(value);
+    setTyped(tidyPrice(value));
+    setWrong(false);
+  }
+  const apply = (text, valid) => {
+    setWrong(!valid);
+    const next = String(priceOf(text) ?? '');
+    if (valid && next !== value) onChange(next);
+  };
+  return <PriceField label={label} placeholder={placeholder} value={typed} error={wrong ? PRICE_HELP : undefined} onChange={(text) => { setTyped(text); setWrong(false); }} onDone={apply} />;
+}
+
+function FilterSelects({ values, options, onChange, paired }) {
   const areas = options.areas.filter((a) => !values.city || a.city === values.city);
   const select = (key, label, all, choices) => (
     <SelectField label={label} value={values[key]} onChange={(event) => onChange(key, event.target.value)}>
@@ -38,6 +60,12 @@ function FilterSelects({ values, options, onChange }) {
     </SelectField>
   );
   const same = (list) => list.map((item) => [item, item]);
+  const prices = (
+    <>
+      <PriceFilter label="Min price" placeholder="No min" value={values.minPrice} onChange={(price) => onChange('minPrice', price)} />
+      <PriceFilter label="Max price" placeholder="No max" value={values.maxPrice} onChange={(price) => onChange('maxPrice', price)} />
+    </>
+  );
   return (
     <>
       {select('city', 'City', 'All cities', same(options.cities))}
@@ -45,6 +73,7 @@ function FilterSelects({ values, options, onChange }) {
       {select('owner', 'Owner', 'All owners', options.owners.map((o) => [o.id, o.ownerName]))}
       {select('type', 'Type', 'All types', same(choicesFor(TYPES, options.types, values.type)))}
       {select('status', 'Status', 'All statuses', same(choicesFor(STATUSES, options.statuses, values.status)))}
+      {paired ? <div className="pair">{prices}</div> : prices}
     </>
   );
 }
@@ -64,6 +93,7 @@ function PropertyTable({ items, isAdmin, linkState, onDelete }) {
             <th className="hide-tablet">Owner</th>
             <th className="hide-tablet">Type</th>
             <th>Status</th>
+            <th className="amount">Price</th>
             <th className="hide-tablet">Date added</th>
             {isAdmin && <th><span className="sr-only">Actions</span></th>}
           </tr>
@@ -84,6 +114,7 @@ function PropertyTable({ items, isAdmin, linkState, onDelete }) {
               <td className="hide-tablet">{p.owner?.ownerName}</td>
               <td className="hide-tablet">{p.propertyType}</td>
               <td><StatusBadge status={p.status} /></td>
+              {p.price === null ? <td className="amount muted">Not set</td> : <td className="amount num">{formatPrice(p.price)}</td>}
               <td className="hide-tablet num">{shortDate(p.createdAt)}</td>
               {isAdmin && (
                 <td>
@@ -109,6 +140,7 @@ export default function Properties() {
   const [sheet, setSheet] = useState(false);
   const [doomed, setDoomed] = useState(null); // the property awaiting delete confirmation
   const [confirming, setConfirming] = useState(false);
+  const [cleared, setCleared] = useState(0); // empties price boxes holding text that never applied
 
   const values = Object.fromEntries(FILTERS.map((key) => [key, params.get(key) ?? '']));
   const sortValue = `${params.get('sort') ?? 'createdAt'}-${params.get('order') ?? (params.get('sort') && params.get('sort') !== 'createdAt' ? 'asc' : 'desc')}`;
@@ -140,8 +172,15 @@ export default function Properties() {
     const keepArea = key !== 'city' || !value || options.areas.some((a) => a.city === value && a.area === values.area);
     update(keepArea ? { [key]: value } : { [key]: value, area: '' });
   };
-  const clear = () => update(Object.fromEntries(FILTERS.map((key) => [key, ''])));
-  const chipText = (key) => (key === 'owner' ? (options.owners.find((o) => o.id === values.owner)?.ownerName ?? '…') : values[key]);
+  const clear = () => {
+    setCleared((n) => n + 1);
+    update(Object.fromEntries(FILTERS.map((key) => [key, ''])));
+  };
+  const chipText = (key) => {
+    if (key === 'owner') return options.owners.find((o) => o.id === values.owner)?.ownerName ?? '…';
+    const price = key.endsWith('Price') ? priceOf(values[key]) : null;
+    return price === null ? values[key] : formatPrice(price);
+  };
 
   const remove = async () => {
     try {
@@ -204,8 +243,8 @@ export default function Properties() {
       </div>
 
       <form className="filters" role="search" onSubmit={(event) => { event.preventDefault(); onSearch(new FormData(event.currentTarget).get('q').trim()); }}>
-        <SearchBox value={values.q} onSearch={onSearch} placeholder="Name, ID, address or owner" />
-        <FilterSelects values={values} options={options} onChange={setFilter} />
+        <SearchBox value={values.q} onSearch={onSearch} placeholder="Name, place, type, owner or price" />
+        <FilterSelects key={cleared} values={values} options={options} onChange={setFilter} />
         <button type="button" className="btn secondary mobile-only" onClick={() => setSheet(true)}>
           <ListFilter className="icon" />Filters
         </button>
@@ -239,7 +278,7 @@ export default function Properties() {
 
       {/* Phone filters. They apply as you choose, so the count stays current. */}
       <Dialog open={sheet} onClose={() => setSheet(false)} title="Filters" className="sheet">
-        <FilterSelects values={values} options={options} onChange={setFilter} />
+        <FilterSelects key={cleared} values={values} options={options} onChange={setFilter} paired />
         <div className="dialog-foot">
           <button type="button" className="btn secondary" onClick={clear}>Clear filters</button>
           <button type="button" className="btn grow" onClick={() => setSheet(false)}>Show {data?.total ?? 0} results</button>

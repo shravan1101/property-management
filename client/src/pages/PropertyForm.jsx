@@ -1,10 +1,10 @@
 import { ChevronLeft, Image, Plus, RefreshCw, Trash2, TriangleAlert, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useBlocker, useNavigate } from 'react-router';
-import { api, MAX_CUSTOM, STATUSES, TYPES } from '../api/index.js';
+import { api, MAX_CUSTOM, priceOf, STATUSES, tidyPrice, TYPES } from '../api/index.js';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import Dialog from '../components/Dialog.jsx';
-import { SelectField, TextAreaField, TextField } from '../components/Field.jsx';
+import { PRICE_HELP, PriceField, SelectField, TextAreaField, TextField } from '../components/Field.jsx';
 import MediaManager from '../components/MediaManager.jsx';
 import Message from '../components/Message.jsx';
 import OwnerFormDialog from '../components/OwnerFormDialog.jsx';
@@ -34,6 +34,7 @@ function startingValues(property) {
     customType: '',
     customStatus: '',
     status: property?.status ?? 'Available',
+    price: tidyPrice(property?.price ?? ''),
     description: property?.description ?? '',
     city: property?.location.city ?? '',
     area: property?.location.area ?? '',
@@ -51,6 +52,7 @@ function check(values, owner) {
   need('propertyType', 'Choose a type.');
   if (values.propertyType === CUSTOM) need('customType', 'Enter the type.');
   if (values.status === CUSTOM) need('customStatus', 'Enter the status.');
+  if (values.price.trim() && priceOf(values.price) === null) errors.price = PRICE_HELP;
   need('city', 'Enter the city.');
   need('address', 'Enter the complete address.');
   if (!owner) errors.ownerId = 'Choose an owner.';
@@ -76,6 +78,7 @@ function payload(values, owner) {
     ownerId: owner.id,
     location: { city: values.city, area: values.area },
     address: values.address,
+    price: priceOf(values.price), // null when left empty
     description: values.description,
     specifications: {
       ...Object.fromEntries(NUMBERS.map((key) => [key, number(key)])),
@@ -274,6 +277,11 @@ function PropertyForm({ property }) {
                 <option>{CUSTOM}</option>
               </SelectField>
               {values.status === CUSTOM && <TextField label="Custom status (required)" placeholder="For example, Reserved" maxLength={MAX_CUSTOM} autoFocus {...bind('customStatus')} />}
+            </div>
+            <div className="half">
+              <PriceField label="Price" placeholder="For example, 45 L or 45,00,000" value={values.price} error={errors.price}
+                onChange={(price) => { setValues((v) => ({ ...v, price })); clearError('price'); }}
+                onDone={(price, valid) => { if (!valid) setErrors((all) => ({ ...all, price: PRICE_HELP })); }} />
             </div>
             <TextAreaField label="Description" placeholder="Condition, access and anything worth knowing" {...bind('description')} />
           </div>

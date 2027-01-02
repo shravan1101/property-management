@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
+import { priceOf as clientPriceOf } from '../../client/src/api/price.js';
+import { priceOf } from '../lib/price.js';
 import { signInBoth, startTestApp } from './helpers.js';
 
 let server;
@@ -147,6 +149,49 @@ test('a custom status is saved, tidied, filtered and counted', async () => {
     assert.equal(refused.status, 400);
     assert.equal(refused.body.fields.status, message);
   }
+});
+
+test('prices are read the same way on both sides', () => {
+  const cases = { '20L': 2e6, '50 lakh': 5e6, '1.5 cr': 1.5e7, '1 cr 20 L': 1.2e7, '₹45,00,000': 4.5e6, '90k': 9e4, '0': 0, 'forty lakh': null, '20 L 1 cr': null, '-5': null, '5constructor': null, '': null };
+  for (const [typed, amount] of Object.entries(cases)) {
+    assert.equal(priceOf(typed), amount, typed);
+    assert.equal(clientPriceOf(typed), amount, typed);
+  }
+});
+
+test('a price is saved, filtered, sorted and searched', async () => {
+  const add = async (propertyName, price) => (await admin.post('/api/properties').send(details({ propertyName, price, location: { city: 'Pricetown' } }))).body;
+  assert.equal((await add('Dear', 12000000)).price, 12000000);
+  await add('Cheap', 2000000);
+  assert.equal((await add('Unpriced')).price, null);
+
+  const here = '?city=Pricetown';
+  assert.deepEqual(await names(`${here}&sort=price`), ['Cheap', 'Dear', 'Unpriced']);
+  assert.deepEqual(await names(`${here}&sort=price&order=desc`), ['Dear', 'Cheap', 'Unpriced']);
+  assert.deepEqual(await names(`${here}&sort=price&limit=1&page=2`), ['Dear']);
+  assert.deepEqual(await names(`?owner=${ann}&city=Pricetown&sort=price`), ['Cheap', 'Dear', 'Unpriced']);
+  assert.deepEqual(await names(`${here}&minPrice=2000000&maxPrice=5000000`), ['Cheap']);
+  assert.deepEqual(await names(`${here}&minPrice=1cr`), ['Dear']);
+  assert.deepEqual(await names(`${here}&maxPrice=0`), []);
+  assert.equal((await names(`${here}&minPrice=lots`)).length, 3);
+  assert.deepEqual(await names('?q=20L'), ['Cheap']);
+  assert.deepEqual(await names('?q=1%20cr%2020%20L'), ['Dear']);
+  assert.deepEqual(await names('?q=1,20,00,000'), ['Dear']);
+  assert.deepEqual(await names('?q=pricetown%2020%20L'), ['Cheap']);
+
+  for (const price of [-1, '20L', 1e13]) {
+    const refused = await admin.post('/api/properties').send(details({ price }));
+    assert.equal(refused.status, 400);
+    assert.ok(refused.body.fields.price);
+  }
+});
+
+test('search looks at places, types and statuses, word by word', async () => {
+  await admin.post('/api/properties').send(details({ propertyName: 'Nook', propertyType: 'Apartment', status: 'Occupied', location: { city: 'Mapusa', area: 'Billwan' }, description: 'Sea breeze' }));
+  for (const q of ['mapusa', 'billwan', 'mapusa apartment', 'occupied, mapusa', 'breeze', 'ann mapusa']) {
+    assert.deepEqual(await names(`?q=${encodeURIComponent(q)}`), ['Nook'], q);
+  }
+  assert.deepEqual(await names('?q=mapusa%20sold'), []);
 });
 
 test('regular users can read but not change', async () => {

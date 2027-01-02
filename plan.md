@@ -45,6 +45,7 @@ property-management/
 - `propertyId` (unique), `propertyName`, `owner` (reference to Owner), `propertyType`, `status`
 - `location`: `{ city, area }`, and `address`: the complete address as text
 - `description`
+- `price`: rupees, optional
 - `specifications`: `{ size, sizeUnit, bedrooms, bathrooms, floors, parking, yearBuilt, extra: [{ label, value }] }`
 - `media[]`: `{ kind, filename, originalName, relativePath, mimeType, size, uploadedAt }`
 - `coverMediaId`, timestamps
@@ -67,7 +68,7 @@ All routes start with `/api`. Everything except login requires a signed-in user.
 - `GET /dashboard`: totals, counts by status and location, recent properties
 
 **Properties**
-- `GET /properties`: `q, city, area, owner, type, status, sort, order, page, limit`. All filters combine.
+- `GET /properties`: `q, city, area, owner, type, status, minPrice, maxPrice, sort, order, page, limit`. All filters combine. Each word of `q` must match the name, ID, place, address, type, status, description, owner or price. `sort=price` puts unpriced properties last.
 - `GET /properties/filters`: cities, areas and owners for the dropdowns
 - `GET /properties/:propertyId`
 - `POST /properties`, `PUT /properties/:propertyId`, `DELETE /properties/:propertyId` (admin)

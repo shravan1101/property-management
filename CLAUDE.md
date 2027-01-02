@@ -72,4 +72,5 @@ For the user to run, not Claude: `npm run setup-env`, `npm run create-admin`, `n
 - JavaScript with ES modules on both sides. No TypeScript.
 - Add a dependency to its workspace: `npm install <name> -w client` or `-w server`.
 - Commit locally as you go. Push to GitHub only when the user asks.
-- Don't add a price or rent field unless the user asks for it.
+- A property has one optional price in rupees (`price`, null until set). Don't add a rent field unless the user asks for it.
+- Typed prices such as "45 L" or "1.2 cr" are read by `priceOf`, which is the same in `client/src/api/price.js` and `server/lib/price.js`; change them together. The API takes a number.

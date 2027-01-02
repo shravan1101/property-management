@@ -15,6 +15,7 @@ export const property = z.object({
   ownerId: z.string({ error: 'Choose an owner.' }).regex(/^[a-f0-9]{24}$/i, 'Choose an owner.'),
   location: z.object({ city: required(80, 'Enter the city.'), area: optional(80) }).prefault({}),
   address: required(500, 'Enter the complete address.'),
+  price: z.number('Enter a price.').min(0, 'Enter a price, 0 or more.').max(1e12, 'That number is too big.').nullable().default(null),
   description: optional(5000),
   specifications: z
     .object({

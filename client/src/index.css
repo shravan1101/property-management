@@ -270,6 +270,8 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; }
 .with-icon.lead .input { padding-left: 38px; }
 .with-icon.trail > .icon { left: auto; right: 12px; }
 .with-icon .icon-btn { position: absolute; right: 0; top: 50%; width: 40px; height: 40px; margin-top: -20px; color: var(--muted); }
+.with-icon.unit .input { padding-left: 30px; }
+.with-icon .sign { position: absolute; left: 12px; top: 50%; line-height: 22px; margin-top: -11px; color: var(--muted); pointer-events: none; }
 .with-icon.password .input { padding-right: 44px; }
 /* ---------- Drop-down menus ---------- */
 .menu-button { display: block; padding-right: 36px; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
@@ -315,6 +317,10 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; }
 .card h3 a { color: var(--heading); font-weight: 600; }
 .card h3 a::after { content: ""; position: absolute; inset: 0; }
 .card h3 a:hover { text-decoration: none; }
+.price { margin-top: 6px; font-weight: 600; color: var(--heading); }
+.price.is-empty { font-weight: 400; color: var(--muted); }
+.price.lg { margin-top: 8px; font-size: 22px; line-height: 28px; }
+th.amount, td.amount { padding-right: 24px; text-align: right; white-space: nowrap; }
 .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
 .panel { border-block: 1px solid var(--border); }
 table { width: 100%; border-collapse: collapse; }
@@ -332,7 +338,8 @@ td a { color: var(--heading); }
 .row-actions .link-btn { margin-right: 8px; }
 
 /* ---------- Filters and results ---------- */
-.filters { display: grid; grid-template-columns: 2.4fr repeat(5, 1fr); gap: 12px; }
+.filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
 .results { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .results > div { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .sort { display: flex; align-items: center; gap: 12px; }
@@ -529,10 +536,10 @@ dialog::backdrop { background: rgb(28 27 25 / 0.6); }
   .sidebar .nav a { padding: 0; justify-content: center; }
   .sidebar .text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .grid { grid-template-columns: 1fr 1fr; }
-  .filters { grid-template-columns: repeat(6, 1fr); }
-  .filters > * { grid-column: span 2; }
+  .filters { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .filters > * { grid-column: span 3; }
   .filters > :first-child { grid-column: 1 / -1; }
-  .filters > :nth-child(5), .filters > :nth-child(6) { grid-column: span 3; }
+  .filters > :nth-child(2), .filters > :nth-child(3), .filters > :nth-child(4) { grid-column: span 4; }
   .nav-box { display: none; }
   .sidebar .lines.side { margin-bottom: -12px; }
   .welcome { grid-template-columns: minmax(0, 1fr); margin-right: 0; padding: 24px; }
@@ -629,6 +636,11 @@ dialog::backdrop { background: rgb(28 27 25 / 0.6); }
   .login { grid-template-rows: 270px 1fr; }
   .login-art .art { height: auto; width: 100%; }
   .login-form { padding: 32px 16px; }
+}
+
+/* On a wide screen all the filters fit on one line. */
+@media (min-width: 1680px) {
+  .filters { grid-template-columns: 2.2fr repeat(7, minmax(0, 1fr)); }
 }
 
 /* The yellow box replaces the menu link when there is room for it. */

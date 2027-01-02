@@ -1,6 +1,7 @@
 // The pieces that show one property: its ID, status, photo and card.
 import { Link } from 'react-router';
 import { coverOf } from '../api/media.js';
+import { formatPrice } from '../api/price.js';
 import none from '../assets/none.svg';
 
 const DOTS = { Available: 'available', Occupied: 'occupied', Sold: 'sold', 'Under Maintenance': 'maintenance' };
@@ -11,6 +12,12 @@ export const StatusBadge = ({ status, children }) => <span className={`status ${
 
 export const IdPlate = ({ id, large }) => (
   <span className={`plate${large ? ' lg' : ''}`}><span>{id}</span></span>
+);
+
+export const Price = ({ price, large }) => (
+  price === null || price === undefined
+    ? <p className="price is-empty">Price not set</p>
+    : <p className={`price num${large ? ' lg' : ''}`}>{formatPrice(price)}</p>
 );
 
 export function Photo({ property }) {
@@ -41,6 +48,7 @@ export function PropertyCard({ property, linkState }) {
         <h3><Link to={`/properties/${property.propertyId}`} state={linkState}>{property.propertyName}</Link></h3>
         <p>{placeOf(property)}</p>
         <p className="small muted">Owned by {property.owner?.ownerName}</p>
+        <Price price={property.price} />
         <div className="card-foot">
           <StatusBadge status={property.status} />
           <span className="small muted">{property.propertyType}</span>

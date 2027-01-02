@@ -28,7 +28,7 @@ export default function Select({ id, value, onChange, children, ...rest }) {
     const below = window.innerHeight - box.bottom - 12;
     const above = box.top - 12;
     menu.style.maxHeight = '';
-    const wanted = Math.min(menu.scrollHeight + 2, 320);
+    const wanted = Math.min(menu.scrollHeight + 2, 372);
     const up = below < wanted && above > below;
     const height = Math.min(wanted, up ? above : below);
     const width = Math.max(box.width, 200); // wide enough for "Under Maintenance"

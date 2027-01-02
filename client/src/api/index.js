@@ -3,6 +3,7 @@ import { ApiError } from './errors.js';
 
 export { ApiError } from './errors.js';
 export { MAX_CUSTOM, STATUSES, TYPES } from './constants.js';
+export { formatPrice, priceOf, tidyPrice } from './price.js';
 
 let onSignedOut = () => {};
 export function setSignedOutHandler(handler) {
