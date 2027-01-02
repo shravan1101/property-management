@@ -1,6 +1,6 @@
 import { oneAtATime } from '../lib/lock.js';
 import { removePropertyFolder } from '../lib/media.js';
-import { dashboard, filterOptions, findProperty, listProperties, typeName } from '../lib/properties.js';
+import { dashboard, filterOptions, findProperty, listProperties, oneSpelling } from '../lib/properties.js';
 import { HttpError, CHECK_FIELDS } from '../middleware/errors.js';
 import { nextPropertyId } from '../models/Counter.js';
 import { Owner } from '../models/Owner.js';
@@ -18,7 +18,9 @@ async function details(body, ownId) {
   const { ownerId, ...data } = parse(propertySchema, body);
   const owner = await Owner.findById(ownerId);
   if (!owner) throw new HttpError(400, CHECK_FIELDS, { ownerId: 'Choose an owner.' });
-  return { ...data, owner, propertyType: await typeName(data.propertyType, ownId) };
+  const propertyType = await oneSpelling('propertyType', data.propertyType, ownId);
+  const status = await oneSpelling('status', data.status, ownId);
+  return { ...data, owner, propertyType, status };
 }
 
 export async function createProperty(req, res) {

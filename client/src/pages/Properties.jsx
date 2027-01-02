@@ -15,6 +15,8 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 
 const PAGE_SIZE = 12;
+// The usual choices, the custom ones in use, and whatever the address asks for.
+const choicesFor = (usual, custom, current) => [...new Set([...usual, ...custom, ...(current ? [current] : [])])];
 const FILTERS = ['q', 'city', 'area', 'owner', 'type', 'status'];
 const LABELS = { q: 'Search', city: 'City', area: 'Area', owner: 'Owner', type: 'Type', status: 'Status' };
 const SORTS = [
@@ -41,8 +43,8 @@ function FilterSelects({ values, options, onChange }) {
       {select('city', 'City', 'All cities', same(options.cities))}
       {select('area', 'Area', 'All areas', same(areas.map((a) => a.area)))}
       {select('owner', 'Owner', 'All owners', options.owners.map((o) => [o.id, o.ownerName]))}
-      {select('type', 'Type', 'All types', same([...new Set([...TYPES, ...options.types, ...(values.type ? [values.type] : [])])]))}
-      {select('status', 'Status', 'All statuses', same(STATUSES))}
+      {select('type', 'Type', 'All types', same(choicesFor(TYPES, options.types, values.type)))}
+      {select('status', 'Status', 'All statuses', same(choicesFor(STATUSES, options.statuses, values.status)))}
     </>
   );
 }
@@ -117,7 +119,7 @@ export default function Properties() {
   const query = { ...values, sort, order, page, limit: PAGE_SIZE };
 
   const list = useRequest(() => api.properties(query), JSON.stringify(query));
-  const options = useRequest(() => api.propertyFilters()).data ?? { types: [], cities: [], areas: [], owners: [] };
+  const options = useRequest(() => api.propertyFilters()).data ?? { types: [], statuses: [], cities: [], areas: [], owners: [] };
 
   // Writes changes to the URL. Anything other than paging goes back to page 1.
   const search = params.toString();

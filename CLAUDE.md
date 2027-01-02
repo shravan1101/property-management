@@ -25,7 +25,7 @@ Read `plan.md` (phases, data models, API) before starting work, and `Design.md` 
 - `scripts/`: Windows firewall, backup and restore
 
 How it fits together:
-- Pages get data only through `client/src/api/index.js`. Property type and status lists are in both `client/src/api/constants.js` and `server/config/constants.js`; change them together. A property type can also be custom text; `typeName` in `server/lib/properties.js` keeps one spelling of each.
+- Pages get data only through `client/src/api/index.js`. Property type and status lists are in both `client/src/api/constants.js` and `server/config/constants.js`; change them together. A property type or status can also be custom text; `oneSpelling` in `server/lib/properties.js` keeps one spelling of each. Custom statuses have a grey dot (`statusClass`).
 - Drop-downs use `<Select>` (`components/Select.jsx`), not `<select>`, so the open list follows the theme.
 - With `npm start`, Express serves the API and the built site (`client/dist`) on port 5000. With `npm run dev`, Vite serves the site on 5173 and passes `/api` to port 5000.
 - Login is a JWT signed with HS256 in an httpOnly cookie, plus a CSRF token sent with every change (`server/middleware/auth.js`). Raising a user's `tokenVersion` signs them out everywhere.

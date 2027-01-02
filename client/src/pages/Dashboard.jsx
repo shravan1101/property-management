@@ -1,7 +1,7 @@
 import { ArrowUpRight, Building2, Plus } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, useOutletContext } from 'react-router';
-import { api, STATUSES } from '../api/index.js';
+import { api } from '../api/index.js';
 import Art from '../components/Art.jsx';
 import LoadError from '../components/LoadError.jsx';
 import Message from '../components/Message.jsx';
@@ -74,14 +74,18 @@ function ByLocation({ places }) {
 }
 
 function ByStatus({ counts }) {
+  const statuses = Object.keys(counts); // the usual four, then custom ones in use
+  // Custom statuses share one grey part of the bar.
+  const parts = {};
+  for (const status of statuses) parts[statusClass(status)] = (parts[statusClass(status)] ?? 0) + counts[status];
   return (
     <section>
       <h2>Properties by status</h2>
       <div className="split" aria-hidden="true">
-        {STATUSES.filter((status) => counts[status]).map((status) => <i key={status} className={statusClass(status)} style={{ flex: counts[status] }} />)}
+        {Object.entries(parts).filter(([, count]) => count).map(([name, count]) => <i key={name} className={name} style={{ flex: count }} />)}
       </div>
       <div className="split-key">
-        {STATUSES.map((status) => (
+        {statuses.map((status) => (
           <Link key={status} to={listOf({ status })}><StatusBadge status={status}> <b>{number(counts[status])}</b></StatusBadge></Link>
         ))}
       </div>

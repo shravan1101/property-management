@@ -124,6 +124,31 @@ test('a type saved before it left the list can still be edited', async () => {
   assert.equal(saved.body.propertyType, 'Other');
 });
 
+test('a custom status is saved, tidied, filtered and counted', async () => {
+  const add = async (status) => (await admin.post('/api/properties').send(details({ propertyName: 'Held', status }))).body;
+  const first = await add('  On   hold ');
+  assert.equal(first.status, 'On hold');
+  assert.equal((await add('ON HOLD')).status, 'On hold');
+  const sold = await add('sold');
+  assert.equal(sold.status, 'Sold');
+  assert.deepEqual((await user.get('/api/properties/filters')).body.statuses, ['On hold']);
+  assert.equal((await user.get('/api/properties?status=On%20hold')).body.total, 2);
+
+  const board = (await user.get('/api/dashboard')).body;
+  assert.deepEqual(Object.keys(board.byStatus), ['Available', 'Occupied', 'Sold', 'Under Maintenance', 'On hold']);
+  assert.equal(board.byStatus['On hold'], 2);
+  assert.equal(Object.values(board.byStatus).reduce((a, b) => a + b), board.totalProperties);
+
+  const edited = await admin.put(`/api/properties/${first.propertyId}`).send(details({ status: 'Reserved' }));
+  assert.equal(edited.body.status, 'Reserved');
+
+  for (const [status, message] of [['   ', 'Choose a status.'], ['x'.repeat(41), 'Use at most 40 characters.'], ['Custom', 'Enter the status.'], [{ $ne: null }, 'Choose a status.']]) {
+    const refused = await admin.post('/api/properties').send(details({ status }));
+    assert.equal(refused.status, 400);
+    assert.equal(refused.body.fields.status, message);
+  }
+});
+
 test('regular users can read but not change', async () => {
   assert.equal((await user.post('/api/properties').send(details())).status, 403);
   assert.equal((await user.put('/api/properties/PROP-0001').send(details())).status, 403);

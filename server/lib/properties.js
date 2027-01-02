@@ -17,14 +17,19 @@ export async function findProperty(propertyId) {
   return property;
 }
 
-// One spelling for each type: "house" is House, and "villa" joins an existing "Villa".
-// The property being saved is left out, so its own capitals can be corrected.
-export async function typeName(typed, ownId) {
+// One spelling for each type and status: "house" is House, and "villa" joins an
+// existing "Villa". The property being saved is left out, so its own capitals can
+// be corrected.
+export async function oneSpelling(field, typed, ownId) {
   const name = typed.replace(/\s+/g, ' ');
   const same = (other) => other.toLowerCase() === name.toLowerCase();
-  const used = () => Property.distinct('propertyType', ownId ? { _id: { $ne: ownId } } : {});
-  return TYPES.find(same) ?? (await used()).find(same) ?? name;
+  const used = () => Property.distinct(field, ownId ? { _id: { $ne: ownId } } : {});
+  const usual = field === 'status' ? STATUSES : TYPES;
+  return usual.find(same) ?? (await used()).find(same) ?? name;
 }
+
+// The custom types or statuses in use, in name order.
+const customOnly = (values, usual) => values.filter((value) => !usual.includes(value)).sort((a, b) => a.localeCompare(b));
 
 // Every filter given must match.
 async function filterFrom(query) {
@@ -61,9 +66,10 @@ export async function filterOptions() {
   const places = await Property.aggregate([{ $group: { _id: { city: '$location.city', area: '$location.area' } } }]);
   const byName = (a, b) => a.localeCompare(b);
   const owners = await Owner.find().select('ownerName').sort({ ownerName: 1 }).collation({ locale: 'en' });
-  const types = await Property.distinct('propertyType');
+  const [types, statuses] = await Promise.all([Property.distinct('propertyType'), Property.distinct('status')]);
   return {
-    types: types.filter((type) => !TYPES.includes(type)).sort(byName), // custom ones in use
+    types: customOnly(types, TYPES),
+    statuses: customOnly(statuses, STATUSES),
     cities: [...new Set(places.map((p) => p._id.city))].sort(byName),
     areas: places.map((p) => p._id).filter((p) => p.area).sort((a, b) => byName(a.area, b.area)),
     owners: owners.map(({ id, ownerName }) => ({ id, ownerName })),
@@ -83,7 +89,8 @@ export async function dashboard() {
   return {
     totalProperties,
     totalOwners,
-    byStatus: Object.fromEntries(STATUSES.map((s) => [s, found.get(s) ?? 0])),
+    // The usual four always, then any custom ones in use.
+    byStatus: Object.fromEntries([...STATUSES, ...customOnly([...found.keys()], STATUSES)].map((s) => [s, found.get(s) ?? 0])),
     byLocation: cities.map((c) => ({ city: c._id, count: c.count })).sort((a, b) => b.count - a.count || a.city.localeCompare(b.city)),
     recent: recent.items,
   };

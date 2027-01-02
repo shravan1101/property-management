@@ -31,10 +31,11 @@ export default function Select({ id, value, onChange, children, ...rest }) {
     const wanted = Math.min(menu.scrollHeight + 2, 320);
     const up = below < wanted && above > below;
     const height = Math.min(wanted, up ? above : below);
+    const width = Math.max(box.width, 200); // wide enough for "Under Maintenance"
     Object.assign(menu.style, {
       maxHeight: `${height}px`,
-      width: `${box.width}px`,
-      left: `${box.left}px`,
+      width: `${width}px`,
+      left: `${Math.min(box.left, window.innerWidth - width - 8)}px`,
       top: `${up ? box.top - height - 4 : box.bottom + 4}px`,
     });
   }, []);

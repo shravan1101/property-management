@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { MAX_TYPE, STATUSES } from '../config/constants.js';
+import { MAX_CUSTOM } from '../config/constants.js';
 
 const text = (maxlength, required = false) => ({ type: String, trim: true, default: '', maxlength, required });
 const amount = { type: Number, min: 0, default: null };
@@ -19,8 +19,8 @@ const schema = new mongoose.Schema(
     propertyId: { type: String, required: true, unique: true, immutable: true },
     propertyName: text(160, true),
     owner: { type: mongoose.Schema.Types.ObjectId, ref: 'Owner', required: true },
-    propertyType: text(MAX_TYPE, true),
-    status: { type: String, enum: STATUSES, required: true },
+    propertyType: text(MAX_CUSTOM, true),
+    status: text(MAX_CUSTOM, true),
     location: { city: text(80, true), area: text(80) },
     address: text(500, true),
     description: text(5000),

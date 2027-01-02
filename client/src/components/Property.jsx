@@ -3,7 +3,9 @@ import { Link } from 'react-router';
 import { coverOf } from '../api/media.js';
 import none from '../assets/none.svg';
 
-export const statusClass = (status) => (status === 'Under Maintenance' ? 'maintenance' : status.toLowerCase());
+const DOTS = { Available: 'available', Occupied: 'occupied', Sold: 'sold', 'Under Maintenance': 'maintenance' };
+// A custom status gets the grey dot.
+export const statusClass = (status) => DOTS[status] ?? 'custom';
 
 export const StatusBadge = ({ status, children }) => <span className={`status ${statusClass(status)}`}>{status}{children}</span>;
 

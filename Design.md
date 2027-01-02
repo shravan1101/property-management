@@ -106,7 +106,7 @@ Route rules
 - **Contains:**
   - Welcome panel: greeting with the username, total properties, and three picture cards (available, occupied, owners)
   - Properties by location: horizontal bars, highest first
-  - Properties by status: one divided bar, with the four statuses and their counts
+  - Properties by status: one divided bar, with the four statuses, any custom ones, and their counts. Custom statuses share one grey part of the bar
   - Recently added: a short list of the latest 4, without photos
   - Add Property button (admin), where the sidebar has no box
 - **Goes to:**
@@ -155,7 +155,7 @@ Route rules
 ### 5.5 Add Property: `/properties/new` (admin)
 
 One page with clear sections:
-1. **Basics:** name, type, status, description. A note says the ID is created on saving. Type lists House, Apartment, Land, Commercial, custom types already in use, then Custom, which opens a box for a new one (up to 40 characters).
+1. **Basics:** name, type, status, description. A note says the ID is created on saving. Status lists the four statuses, custom ones in use, then Custom, which works like the one for type. Type lists House, Apartment, Land, Commercial, custom types already in use, then Custom, which opens a box for a new one (up to 40 characters).
 2. **Location:** city, area, complete address
 3. **Owner:** searchable list, plus Add new owner, which opens the owner form without losing entered data
 4. **Specifications:** size and unit, bedrooms, bathrooms, floors, parking, year built, custom label/value rows. Land hides bedrooms, bathrooms and floors.
@@ -225,7 +225,7 @@ On mobile, forms open full screen.
 - Button: primary, secondary, quiet, danger; normal, hover, focus, disabled, loading
 - Text input, text area, select, searchable select, password input; normal, focus, error, disabled
 - Select opens the app's own menu, never the browser's: theme colours, square corners, a tick on the current choice, opening upwards when there is no room below
-- Status badge (4 statuses), filter chip, pagination, card/table switch
+- Status badge (4 statuses, plus a grey dot for custom ones), filter chip, pagination, card/table switch
 - Property card: with photo, without photo, loading
 - Table row, picture card, location bar, upload tile (uploading, done, failed)
 - Empty state, error state, dialog, toast
