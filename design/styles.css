@@ -239,6 +239,17 @@ select.input { appearance: none; padding-right: 36px; text-overflow: ellipsis; }
 .with-icon.trail > .icon { left: auto; right: 12px; }
 .with-icon .icon-btn { position: absolute; right: 0; top: 50%; width: 40px; height: 40px; margin-top: -20px; color: var(--muted); }
 .with-icon.password .input { padding-right: 44px; }
+/* ---------- Drop-down menus ---------- */
+.menu-button { display: block; padding-right: 36px; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.menu-button.is-empty { color: var(--muted); }
+.menu-button:disabled { cursor: default; }
+.menu { position: fixed; inset: auto; margin: 0; padding: 4px; overflow-y: auto; overscroll-behavior: contain; list-style: none; color: var(--text); background: var(--raised); border: 1px solid var(--heading); }
+.menu li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px; overflow-wrap: anywhere; cursor: pointer; }
+.menu li.is-active { background: var(--tint); }
+.menu li[aria-selected="true"] { font-weight: 600; }
+.menu li[aria-selected="true"]::after { content: ""; flex: none; width: 6px; height: 11px; margin-right: 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.menu.is-sample { position: static; }
+
 .hint { font-size: 13px; line-height: 20px; color: var(--muted); }
 .error { font-size: 13px; line-height: 20px; color: var(--danger); }
 

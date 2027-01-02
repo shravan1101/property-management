@@ -97,6 +97,23 @@
       sync();
     }
 
+    // Choosing Custom opens a box for your own type
+    $$('select[id^="type"]').forEach((select) => {
+      const box = select.closest('.fields')?.querySelector('[data-custom-type]');
+      if (!box) return;
+      const sync = () => { box.hidden = select.value !== 'Custom'; };
+      const demo = params.get('type');
+      if (demo?.startsWith('custom') && state === 'default') {
+        select.value = 'Custom';
+        if (demo === 'custom-error') {
+          box.querySelector('.error').hidden = false;
+          box.querySelector('input').setAttribute('aria-invalid', 'true');
+        }
+      }
+      select.addEventListener('change', () => { sync(); if (!box.hidden) box.querySelector('input').focus(); });
+      sync();
+    });
+
     // Media viewer
     const viewer = document.getElementById('viewer');
     if (viewer) {
