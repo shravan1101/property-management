@@ -97,12 +97,12 @@
       sync();
     }
 
-    // Choosing Custom opens a box for your own type
-    $$('select[id^="type"]').forEach((select) => {
-      const box = select.closest('.fields')?.querySelector('[data-custom-type]');
-      if (!box) return;
+    // Choosing Custom under Type or Status opens a box to type your own
+    $$('.choice').forEach((choice) => {
+      const select = choice.querySelector('select');
+      const box = choice.querySelector('[data-custom]');
       const sync = () => { box.hidden = select.value !== 'Custom'; };
-      const demo = params.get('type');
+      const demo = params.get(select.id.startsWith('type') ? 'type' : 'status');
       if (demo?.startsWith('custom') && state === 'default') {
         select.value = 'Custom';
         if (demo === 'custom-error') {

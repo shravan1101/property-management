@@ -361,7 +361,7 @@ td a { color: var(--heading); }
 .bars b { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
 .split { display: flex; gap: 3px; height: 28px; margin: 14px 0 12px; }
 .split i { background: var(--dot); min-width: 4px; }
-.split .available { --dot: var(--available); } .split .occupied { --dot: var(--occupied); } .split .sold { --dot: var(--sold); } .split .maintenance { --dot: var(--maintenance); }
+.split .available { --dot: var(--available); } .split .occupied { --dot: var(--occupied); } .split .sold { --dot: var(--sold); } .split .maintenance { --dot: var(--maintenance); } .split .custom { --dot: var(--muted); }
 .split-key { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-left: -9px; }
 .split-key a { color: inherit; }
 .split-key .status { background: none; }
@@ -427,6 +427,7 @@ td a { color: var(--heading); }
 .fields > .half { grid-column: span 3; }
 .fields > .third { grid-column: span 2; }
 .fields > .btn { justify-self: start; }
+.choice { display: grid; gap: 16px; align-content: start; min-width: 0; }
 .extra { display: grid; grid-template-columns: 1fr 1fr 44px; gap: 12px; align-items: end; }
 .drop { display: grid; justify-items: center; gap: 12px; padding: 24px; border: 2px dashed var(--control-border); background: var(--surface); text-align: center; }
 .drop > .icon { width: 28px; height: 28px; color: var(--accent); }

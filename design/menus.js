@@ -60,8 +60,9 @@
       const up = below < wanted && above > below;
       const height = Math.min(wanted, up ? above : below);
       list.style.maxHeight = `${height}px`;
-      list.style.width = `${box.width}px`;
-      list.style.left = `${box.left}px`;
+      const width = Math.max(box.width, 200); // wide enough for "Under Maintenance"
+      list.style.width = `${width}px`;
+      list.style.left = `${Math.min(box.left, innerWidth - width - 8)}px`;
       list.style.top = `${up ? box.top - height - 4 : box.bottom + 4}px`;
     };
 
