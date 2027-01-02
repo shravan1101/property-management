@@ -637,6 +637,12 @@ dialog::backdrop { background: rgb(28 27 25 / 0.6); }
 @media (min-width: 1180px) {
   .dash > section:last-child { display: flex; flex-direction: column; min-height: 440px; contain: size; }
   .dash .recent { flex: 1; min-height: 0; max-height: none; padding-right: 8px; }
+  /* On a tall screen the lower half reaches the bottom: the city rows and the list grow. */
+  .stack:has(> .dash) { flex: 1; grid-template-rows: auto 1fr; align-content: stretch; }
+  .dash > :first-child { display: flex; flex-direction: column; }
+  .dash > :first-child > :first-child { flex: 1; display: flex; flex-direction: column; }
+  .dash .bars { flex: 1; display: flex; flex-direction: column; }
+  .dash .bars a { flex: 1 0 46px; max-height: 120px; }
 }
 
 /* On a wide screen all the filters fit on one line. */
