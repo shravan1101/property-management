@@ -56,7 +56,7 @@
       const below = innerHeight - box.bottom - 12;
       const above = box.top - 12;
       list.style.maxHeight = '';
-      const wanted = Math.min(list.scrollHeight + 2, 320);
+      const wanted = Math.min(list.scrollHeight + 2, 372);
       const up = below < wanted && above > below;
       const height = Math.min(wanted, up ? above : below);
       list.style.maxHeight = `${height}px`;

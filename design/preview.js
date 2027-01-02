@@ -114,6 +114,36 @@
       sync();
     });
 
+    // Prices get Indian commas when you leave the box
+    const withCommas = (text) => {
+      const n = Number(text.replace(/[₹,\s]/g, ''));
+      return text.trim() && n >= 0 ? n.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : text;
+    };
+    const prices = $$('[data-price]');
+    const check = (input) => {
+      input.value = withCommas(input.value);
+      const error = input.closest('.field').querySelector('.error');
+      if (!error) return;
+      const wrong = Boolean(input.value.trim()) && !(Number(input.value.replaceAll(',', '')) >= 0);
+      error.hidden = !wrong;
+      input.toggleAttribute('aria-invalid', wrong);
+      if (wrong) input.setAttribute('aria-invalid', 'true');
+    };
+    prices.forEach((input) => input.addEventListener('change', () => check(input)));
+    if (params.get('price') === 'error' && prices[0]) { prices[0].value = 'forty lakh'; check(prices[0]); }
+    if (params.get('price') === 'range') {
+      prices.forEach((input) => { input.value = input.id.includes('min') ? '50,00,000' : '1,50,00,000'; });
+      $$('[data-price-chip]').forEach((chip) => { chip.hidden = false; });
+      $$('[data-no-price]').forEach((card) => { card.hidden = true; });
+      $$('.card').forEach((card) => {
+        const n = Number(card.querySelector('.price')?.textContent.replace(/[₹,]/g, ''));
+        if (n < 5e6 || n > 1.5e7) card.hidden = true;
+      });
+      $$('.results strong[data-in~="default"]').forEach((el) => { el.textContent = '3 properties'; });
+      $$('.pages .num').forEach((el) => { el.textContent = 'Showing 1 to 3 of 3'; });
+      $$('.pages ul').forEach((el) => { el.hidden = true; });
+    }
+
     // Media viewer
     const viewer = document.getElementById('viewer');
     if (viewer) {
