@@ -87,8 +87,7 @@ Route rules
 
 - **Sidebar:** app name, Dashboard `/`, All Properties `/properties`, Property Owners `/owners`, Add Property `/properties/new` (admin), Manage Users `/users` (admin), Settings `/settings`, Logout
 - **Add property box:** for admins, at the bottom of the sidebar on large screens, in place of the Add Property link
-- **Top bar:** property search, light/dark switch, username and role
-- Search opens `/properties?q=...`. On All Properties the results follow what is typed.
+- **Top bar:** light/dark switch, username and role. On the Dashboard it also has property search (a magnifier icon on phones), which opens `/properties?q=...`.
 - Logout ends the session and opens `/login`. It is an action, not a page.
 - Regular users don't see admin items at all; they are not shown disabled.
 
@@ -107,7 +106,8 @@ Route rules
   - Welcome panel: greeting with the username, total properties, and three picture cards (available, occupied, owners)
   - Properties by location: horizontal bars, highest first
   - Properties by status: one divided bar, with the four statuses, any custom ones, and their counts. Custom statuses share one grey part of the bar
-  - Recently added: a short list of the latest 4, without photos
+  - Recently added: the latest 6, without photos, in a list that scrolls
+  - On large screens the lower half stretches to the bottom of the window, and the list is as tall as the charts
   - Add Property button (admin), where the sidebar has no box
 - **Goes to:**
   - View all properties and See all: `/properties`

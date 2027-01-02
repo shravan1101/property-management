@@ -210,7 +210,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .topbar-search .input { background: var(--surface); border-color: transparent; }
 .topbar-search .input:hover { border-color: var(--control-border); }
 .topbar-search .input:focus { border-color: var(--accent); }
-.account { display: flex; align-items: center; gap: 8px; }
+.account { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .account .icon-btn, .account-name { background: var(--surface); }
 .account-name { padding: 3px 14px; font-weight: 600; line-height: 20px; }
 .account-name small { display: block; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--muted); }
@@ -405,7 +405,8 @@ td a { color: var(--heading); }
 .split-key a { color: inherit; }
 .split-key .status { background: none; }
 .split-key b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.recent { display: grid; gap: 10px; align-content: start; }
+/* The list scrolls. The padding keeps the hover outline from being cut off. */
+.recent { display: grid; gap: 10px; align-content: start; max-height: 440px; padding: 1px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--control-border) transparent; }
 .recent li { position: relative; display: grid; gap: 2px; padding: 14px; background: var(--surface); }
 .recent li:hover { outline: 1px solid var(--heading); }
 .recent a { color: var(--heading); }
@@ -636,6 +637,18 @@ dialog::backdrop { background: rgb(28 27 25 / 0.6); }
   .login { grid-template-rows: 270px 1fr; }
   .login-art .art { height: auto; width: 100%; }
   .login-form { padding: 32px 16px; }
+}
+
+/* Beside the charts, the list is as tall as they are and does not make the page longer. */
+@media (min-width: 1180px) {
+  .dash > section:last-child { display: flex; flex-direction: column; min-height: 440px; contain: size; }
+  .dash .recent { flex: 1; min-height: 0; max-height: none; padding-right: 8px; }
+  /* On a tall screen the lower half reaches the bottom: the city rows and the list grow. */
+  .stack:has(> .dash) { flex: 1; grid-template-rows: auto 1fr; align-content: stretch; }
+  .dash > :first-child { display: flex; flex-direction: column; }
+  .dash > :first-child > :first-child { flex: 1; display: flex; flex-direction: column; }
+  .dash .bars { flex: 1; display: flex; flex-direction: column; }
+  .dash .bars a { flex: 1 0 46px; max-height: 120px; }
 }
 
 /* On a wide screen all the filters fit on one line. */

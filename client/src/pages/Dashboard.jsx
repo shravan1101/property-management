@@ -10,7 +10,7 @@ import { usePageTitle } from '../components/usePageTitle.js';
 import { useRequest } from '../components/useRequest.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
-const RECENT = 4;
+const RECENT = 6; // as many as the server sends
 const number = (n) => n.toLocaleString('en-GB');
 const listOf = (filter) => `/properties?${new URLSearchParams(filter)}`;
 

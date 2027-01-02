@@ -243,7 +243,7 @@ export default function Properties() {
       </div>
 
       <form className="filters" role="search" onSubmit={(event) => { event.preventDefault(); onSearch(new FormData(event.currentTarget).get('q').trim()); }}>
-        <SearchBox value={values.q} onSearch={onSearch} placeholder="Name, place, type, owner or price" />
+        <SearchBox value={values.q} onSearch={onSearch} placeholder="Name, place or price" />
         <FilterSelects key={cleared} values={values} options={options} onChange={setFilter} />
         <button type="button" className="btn secondary mobile-only" onClick={() => setSheet(true)}>
           <ListFilter className="icon" />Filters
