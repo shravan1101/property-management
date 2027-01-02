@@ -134,6 +134,10 @@ Rules
 - [x] Database and media backup and restore scripts (no extra tools needed)
 - [x] README: setup, finding the PC's IP address, backups, troubleshooting
 
+### Demo data
+- [x] `npm run demo`: made-up records in their own database and folder, on this PC only
+- [x] `npm run zip`: the project without settings, records, photos or backups, with `Open-the-Demo.md` for the person who gets it
+
 ### Phase 6: Final checks
 - [x] Permissions tested through the API, not only by hiding buttons
 - [x] Combined filters, rejected uploads, video seeking, media cleanup after deletion

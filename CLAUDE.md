@@ -35,6 +35,7 @@ How it fits together:
 - Uploads wait in `uploads/tmp` (emptied at every server start), are checked by content, then move to `uploads/properties/PROP-0001/`. If saving the record fails, the new files are removed. Use `storeFiles` and `removeFiles` in `server/lib/media.js`.
 - URLs and the API use the readable property ID (`PROP-0001`), not the MongoDB `_id`. It comes from a counter that only goes up, so IDs are never reused.
 - `toPublic()` on each model decides what the API returns. New fields stay private until added there.
+- When a model or a rule in `server/validation/` changes, update `server/demo/data.js` too. The demo is filled through the same checks (`server/lib/demo.js`), and everything that empties it goes through `assertDemo`.
 - A new collection must also be added to `COLLECTIONS` in `server/lib/backup.js`, or it won't be backed up.
 - The security policy in `server/middleware/security.js` blocks anything loaded from another site. It allows the inline theme script in `client/index.html` by a fingerprint read at startup, so restart `npm start` after changing that script and rebuilding.
 
@@ -59,12 +60,15 @@ Drawings and moving lines:
 - One test file: `npm test -- tests/auth.test.js`
 - One test by name: `node --test --test-name-pattern="part of the name" server/tests/auth.test.js` (npm doesn't pass that option on)
 - `npm run backup`, `npm run restore`: records, photos and videos
+- `npm run demo`: the app with made-up records on `http://127.0.0.1:5001`, in its own database and `server/uploads-demo/`. `-- --reset` refills it. Records are in `server/demo/data.js`.
+- `npm run zip`: `property-management.zip` to give to someone, made from the last commit. It stops if a private-looking file is in git.
 
 For the user to run, not Claude: `npm run setup-env`, `npm run create-admin`, `npm run restore`, `npm run try-backend` and `npm run firewall` (they change secrets, accounts, real data or Windows settings).
 
 ## Checking work
 
 - After client changes, open the running site in a browser, in every theme if colours changed. A dev server that is already running can keep a half-saved file and show a blank page; restart it.
+- `npm run demo` is a quick way to see full pages, but the user may have changes in it: don't reset it without asking.
 - To try the real server, use a throwaway database, port and upload folder through environment variables, then remove them.
 
 ## Conventions

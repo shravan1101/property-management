@@ -5,6 +5,8 @@ dist/
 !.env.example
 server/uploads/*
 !server/uploads/.gitkeep
+server/uploads-demo*/
 backups/
+/property-management.zip
 *.log
 .claude/settings.local.json

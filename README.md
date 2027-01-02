@@ -29,6 +29,20 @@ The PC must be on and awake. To stop it sleeping: Settings > System > Power.
 
 The router can give the PC a new address. `npm start` always shows the current one. To keep it the same, reserve the PC's address in your router's DHCP settings.
 
+## Try it with demo data
+
+`npm run demo` opens a separate copy of the app with 40 made-up properties, at `http://127.0.0.1:5001`. It shows the accounts to log in with when it starts.
+
+- It has its own database (`property_management_demo`) and photo folder (`server/uploads-demo/`), and never opens your real records. Both apps can be open at once.
+- Your changes stay. To put the demo back as it was, stop it and run `npm run demo -- --reset`.
+- Only this PC can open it. `npm run backup` doesn't include it.
+
+## Give the project to someone
+
+`npm run zip` makes `property-management.zip`, with the demo data in it. They start with `Open-the-Demo.md`.
+
+Don't zip the folder yourself: that would include `server/.env` (your secret key) and `backups/` (your records and scrambled passwords). The command leaves those out, along with your photos. It also leaves out changes you haven't committed to git.
+
 ## Back up and restore
 
 - `npm run backup` saves all records, photos and videos in a new folder inside `backups/`. It is safe while the app is running.

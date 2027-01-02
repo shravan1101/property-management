@@ -33,8 +33,9 @@ const server = createApp(config).listen(config.port, config.host, (error) => {
     console.log(`API ready on http://localhost:${config.port}/api\nThe website isn't built yet. Run: npm run build`);
     return;
   }
-  console.log(`Property Manager is running.\n  On this PC:        http://localhost:${config.port}`);
-  if (['0.0.0.0', '::'].includes(config.host)) {
+  const shared = ['0.0.0.0', '::'].includes(config.host);
+  console.log(`Property Manager is running.\n  On this PC:        http://${shared ? 'localhost' : config.host}:${config.port}`);
+  if (shared) {
     for (const { name, address } of lanAddresses()) console.log(`  On other devices:  http://${address}:${config.port}  (${name})`);
   }
 });
