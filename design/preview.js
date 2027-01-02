@@ -114,25 +114,31 @@
       sync();
     });
 
-    // Prices get Indian commas when you leave the box
-    const withCommas = (text) => {
-      const n = Number(text.replace(/[₹,\s]/g, ''));
-      return text.trim() && n >= 0 ? n.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : text;
+    // Prices can be typed as 45,00,000, 45 L, 1.2 cr or 1 cr 20 L. Leaving the
+    // box writes them out in full. Gives null for anything that isn't a price.
+    const UNITS = { __proto__: null, k: 1e3, thousand: 1e3, l: 1e5, lac: 1e5, lacs: 1e5, lakh: 1e5, lakhs: 1e5, cr: 1e7, crs: 1e7, crore: 1e7, crores: 1e7 };
+    const priceOf = (text) => {
+      const typed = text.toLowerCase().replace(/[₹,\s]/g, '');
+      if (/^(\d+\.?\d*|\.\d+)$/.test(typed)) return Number(typed);
+      const parts = [...typed.matchAll(/(\d+\.?\d*|\.\d+)([a-z]+)\.?/g)];
+      if (!parts.length || parts.map((part) => part[0]).join('') !== typed) return null;
+      // Each unit must be known and smaller than the one before it.
+      const units = parts.map((part) => UNITS[part[2]]);
+      if (units.some((unit, i) => !unit || unit >= units[i - 1])) return null;
+      return Math.round(parts.reduce((sum, part, i) => sum + Number(part[1]) * units[i], 0) * 100) / 100;
     };
     const prices = $$('[data-price]');
     const check = (input) => {
-      input.value = withCommas(input.value);
-      const error = input.closest('.field').querySelector('.error');
-      if (!error) return;
-      const wrong = Boolean(input.value.trim()) && !(Number(input.value.replaceAll(',', '')) >= 0);
-      error.hidden = !wrong;
-      input.toggleAttribute('aria-invalid', wrong);
-      if (wrong) input.setAttribute('aria-invalid', 'true');
+      const price = input.value.trim() ? priceOf(input.value) : 0;
+      const wrong = price === null;
+      if (price) input.value = price.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      input.closest('.field').querySelector('.error').hidden = !wrong;
+      if (wrong) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
     };
     prices.forEach((input) => input.addEventListener('change', () => check(input)));
     if (params.get('price') === 'error' && prices[0]) { prices[0].value = 'forty lakh'; check(prices[0]); }
     if (params.get('price') === 'range') {
-      prices.forEach((input) => { input.value = input.id.includes('min') ? '50,00,000' : '1,50,00,000'; });
+      prices.forEach((input) => { input.value = input.id.includes('min') ? '50 L' : '1.5 cr'; check(input); });
       $$('[data-price-chip]').forEach((chip) => { chip.hidden = false; });
       $$('[data-no-price]').forEach((card) => { card.hidden = true; });
       $$('.card').forEach((card) => {
